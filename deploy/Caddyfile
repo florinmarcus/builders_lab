@@ -41,7 +41,17 @@
 	}
 	# planning-harvest MCP server (its own project on this server, ADR 0024): /planning/mcp/<key> -> planning-mcp:8090
 	handle_path /planning/* {
-		reverse_proxy planning-mcp:8090
+		# Zero-downtime releases (planning-harvest ADR 0073): the new container starts as planning-mcp-next,
+		# passes /health, then the old one stops; Caddy sends each request to the first healthy upstream.
+		reverse_proxy planning-mcp:8090 planning-mcp-next:8090 {
+			lb_policy first
+			lb_try_duration 10s
+			lb_try_interval 250ms
+			health_uri /health
+			health_interval 2s
+			health_timeout 2s
+			fail_duration 10s
+		}
 	}
 	handle {
 		reverse_proxy app:8000
