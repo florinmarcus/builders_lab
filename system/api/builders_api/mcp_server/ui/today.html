@@ -113,6 +113,8 @@ function render(d){
 document.getElementById("cards").addEventListener("click",e=>{const b=e.target.closest(".act");if(b)ask(b.dataset.q)});
 document.getElementById("mail").addEventListener("click",()=>ask(L.mailQ));
 window.addEventListener("message",ev=>{
+  // Only the host that embeds this card may talk to it (its origin varies by Claude app, so check the window).
+  if(ev.source!==window.parent)return;
   const m=ev.data;if(!m||m.jsonrpc!=="2.0")return;
   if(m.id!==undefined&&pending[m.id]){const p=pending[m.id];delete pending[m.id];m.error?p.fail(m.error):p.ok(m.result);return}
   if(m.method==="ui/notifications/tool-result"){

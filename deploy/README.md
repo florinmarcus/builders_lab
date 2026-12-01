@@ -10,18 +10,29 @@ Everything to run the MCP server on AWS, repeatably. Decision: ADR 0009. Picture
 | `scripts/rollback.sh` | Go back to the previous version |
 | `scripts/backup.sh` | Database dump (also runs daily at 02:30 UTC; newest 14 kept) |
 | `scripts/env-from-ssm.sh` | Writes the server's settings file from AWS Parameter Store; creates secrets once |
+| `scripts/app-aws-creds.sh` | Gives the app container one-hour, Bedrock-only AWS keys (cron, every 15 minutes; ADR 0025) |
 | `compose.yaml`, `Caddyfile`, `db-init/` | The running stack: Postgres, MCP server, Caddy (HTTPS) |
 | `../.github/workflows/ci-deploy.yml` | Tests every push; deploys main after tests pass |
 
 ## First install (once)
 
 You need: the AWS CLI logged in to your account, region `eu-west-2` (London), with the permissions in
-`iam/deployer-policy.json` (scoped to `builders-lab-*` resources in London). An admin attaches it once:
+`iam/deployer-policy.json` (scoped to `builders-lab-*` resources in London; ADR 0025). It is a managed policy:
+it is too big for the 2,048-byte inline limit. An admin attaches it once:
 
 ```
-aws iam put-user-policy --user-name <deploy user> --policy-name builders-lab-deployer \
+aws iam create-policy --policy-name builders-lab-deployer \
   --policy-document file://deploy/iam/deployer-policy.json
+aws iam attach-user-policy --user-name <deploy user> \
+  --policy-arn arn:aws:iam::<account id>:policy/builders-lab-deployer
 ```
+
+The deploy user can create or change a role only if it carries the stack's permissions boundary
+(`builders-lab-prod-boundary`, created by the template), and can never edit or delete that boundary. So the
+**first** stack create (or the first update after 1 Dec 2026) runs with admin rights; later updates can use the
+deploy user. A change to the boundary itself is always an admin job (`aws iam create-policy-version`).
+To change the deploy policy later: `aws iam create-policy-version --policy-arn <arn> --set-as-default
+--policy-document file://deploy/iam/deployer-policy.json` (an admin; delete the oldest version if there are 5).
 
 For the regulations corpus (embeddings and re-rank, ADR 0013), attach a second, managed policy. It is separate
 because a user's inline policies may total only 2,048 bytes:
@@ -33,15 +44,11 @@ aws iam attach-user-policy --user-name <deploy user> \
   --policy-arn arn:aws:iam::<account id>:policy/builders-lab-corpus-bedrock
 ```
 
-1. **If the GitHub repo is private:** create a fine-grained GitHub token with read access to this repo only, then:
-   ```
-   aws ssm put-parameter --region eu-west-2 --type SecureString \
-     --name /builders-lab/prod/secrets/github_token --value <token>
-   ```
+1. The repo is public, so the server clones it with no token. If it ever becomes private, see S169 first.
 2. **Create the stack** (about 5 minutes; the server then installs itself in about 5 more):
    ```
    aws cloudformation deploy --region eu-west-2 --stack-name builders-lab-prod \
-     --template-file deploy/cloudformation/server.yaml --capabilities CAPABILITY_IAM \
+     --template-file deploy/cloudformation/server.yaml --capabilities CAPABILITY_NAMED_IAM \
      --parameter-overrides AlertEmail=<your email>
    ```
    Add `CreateGitHubOidcProvider=false` if your account already has the GitHub OIDC provider.
@@ -55,7 +62,7 @@ aws iam attach-user-policy --user-name <deploy user> \
 6. **Load the demo data and make a key** (see "Run a command on the server"):
    ```
    cd /opt/builders-lab/repo/deploy && source scripts/common.sh
-   dc exec -T app python -m builders_api.db.seed
+   dc run --rm migrate python -m builders_api.db.seed      # as the DB owner, in the one-off migrate container
    dc exec -T app python -m builders_api.admin keys create --firm oakline --label "Florin, Claude app" --expires 2026-12-31
    ```
 7. **The connector addresses** (ADR 0015) are `https://<Domain>/mcp/<path secret>` (firm data) and
@@ -66,13 +73,22 @@ aws iam attach-user-policy --user-name <deploy user> \
 8. **Turn on automatic deploys:** in GitHub, Settings, Secrets and variables, Actions, Variables:
    `AWS_DEPLOY_ROLE_ARN` (output DeployRoleArn), `AWS_INSTANCE_ID` (output InstanceId), `DEPLOY_ENABLED` = `true`.
 
-## Current production (20 Nov 2026)
+**If the GitHub repo is renamed or moved** (for example to `uk-building-regs-mcp`): the deploy role trusts only
+`repo:<GitHubRepo>:ref:refs/heads/main` and the numeric ids. Run a stack update with the new `GitHubRepo` and
+`RepoUrl` (and `GitHubRepoId` if the repo was re-created), then on the server
+`git -C /opt/builders-lab/repo remote set-url origin <new url>`. Until then deploys from GitHub fail.
 
-- Stack `builders-lab-prod`, server `i-0f7814c27302e471f` (t4g.medium since 24 Nov 2026: stack parameter InstanceType), address `https://16-60-88-218.sslip.io`.
-- Florin's API key (expires 31 Dec 2026) is in Parameter Store, not in chat or Git:
-  ```
-  aws ssm get-parameter --region eu-west-2 --with-decryption --name /builders-lab/prod/handover/florin_api_key --query Parameter.Value --output text
-  ```
+## Current production
+
+This repo is public, so the live server's id, address and key names are not written here. They are in Florin's
+private notes, and the stack can tell you:
+
+- Stack `builders-lab-prod` (t4g.medium since 24 Nov 2026: stack parameter InstanceType). Server id and address:
+  `aws cloudformation describe-stacks --region eu-west-2 --stack-name builders-lab-prod --query "Stacks[0].Outputs"`
+  (outputs `InstanceId`, `Domain`).
+- Customer and admin API keys live under `/builders-lab/admin/handover/` (SecureString), outside the server role's
+  reach (ADR 0025). List them: `aws ssm get-parameters-by-path --region eu-west-2 --path /builders-lab/admin/handover/`
+  (names only without `--with-decryption`). Never paste a key into chat or Git.
 
 ## Logs and security alerts (20 Nov 2026)
 
@@ -87,6 +103,42 @@ aws iam attach-user-policy --user-name <deploy user> \
 - A stack policy (`cloudformation/stack-policy.json`, set on the stack) denies replacing or deleting `Server` and `Ip`. An update that would do that fails and rolls back. Set it again after recreating the stack: `aws cloudformation set-stack-policy --stack-name builders-lab-prod --stack-policy-body file://deploy/cloudformation/stack-policy.json --region eu-west-2`.
 - Always preview a stack update as a change set and check that nothing says Replacement: True. Take a backup first (`scripts/backup.sh <label>`).
 - To upgrade the OS on purpose: back up, lift the stack policy for `Server`, set a new `ImageId`, restore data if needed.
+
+## Security update of 1 Dec 2026 (ADR 0025): steps for Florin
+
+Do these once, in this order, after the branch is merged and its deploy has run. Use admin credentials.
+
+1. **Before anything:** check planning-harvest's own deploy (S168). If its containers call AWS through the server
+   role, hop limit 1 will break them; stop here and give it its own keys first.
+2. **The first deploy may fail once** at the migrate step: the old `upgrade.sh` runs, and it migrates from the app
+   container, which no longer has the owner password (S142). Nothing changes on the live app. Run it again by hand
+   (Session Manager): `sudo /opt/builders-lab/repo/deploy/scripts/upgrade.sh <commit>`.
+3. **Move the customer keys** out of the server's reach, for each parameter under `/builders-lab/prod/handover/`
+   (list them: `aws ssm get-parameters-by-path --region eu-west-2 --path /builders-lab/prod/handover/ --query "Parameters[].Name"`):
+   ```
+   v=$(aws ssm get-parameter --region eu-west-2 --with-decryption --name /builders-lab/prod/handover/<name> --query Parameter.Value --output text)
+   aws ssm put-parameter --region eu-west-2 --type SecureString --name /builders-lab/admin/handover/<name> --value "$v"
+   aws ssm delete-parameter --region eu-west-2 --name /builders-lab/prod/handover/<name>
+   unset v
+   ```
+4. **The GitHub token:** revoke it in GitHub (Settings, Developer settings, tokens), then
+   `aws ssm delete-parameter --region eu-west-2 --name /builders-lab/prod/secrets/github_token` if it exists.
+   Do this after step 2: `upgrade.sh` now removes the token from the server's git remote.
+5. **Stack update** with admin rights. Preview first and check nothing says Replacement: True:
+   ```
+   aws cloudformation create-change-set --region eu-west-2 --stack-name builders-lab-prod --change-set-name sec-2026-12 \
+     --template-body file://deploy/cloudformation/server.yaml --capabilities CAPABILITY_NAMED_IAM \
+     --parameters ParameterKey=AlertEmail,UsePreviousValue=true <other parameters, each UsePreviousValue=true>
+   aws cloudformation describe-change-set --region eu-west-2 --stack-name builders-lab-prod --change-set-name sec-2026-12
+   aws cloudformation execute-change-set --region eu-west-2 --stack-name builders-lab-prod --change-set-name sec-2026-12
+   ```
+   It adds the boundary, `AppBedrockRole` and the `Project` tag, narrows the roles and sets hop limit 1. The new
+   `UserData` (no token) **stops and starts the server once**: a few minutes down, same disk and address.
+6. **Refresh the app's keys and restart:** `sudo /opt/builders-lab/repo/deploy/scripts/upgrade.sh main`, then ask a
+   regulations question (the answer should say `"backend": "corpus"`). Regulations search is down from step 5 until
+   this step.
+7. **Replace the deploy user's policy:** create the managed policy and attach it (first install, above), then
+   remove the old inline one: `aws iam delete-user-policy --user-name <deploy user> --policy-name builders-lab-deployer`.
 
 ## Run a command on the server
 
@@ -185,7 +237,7 @@ cd /opt/builders-lab/repo/deploy && source scripts/common.sh
 dc exec -T app python -m builders_api.admin keys create --firm evals --label "Evals" --expires 2027-01-31
 ```
 
-Save it in Parameter Store as `/builders-lab/prod/handover/evals_api_key` (SecureString), never in chat or Git. In
+Save it in Parameter Store as `/builders-lab/admin/handover/evals_api_key` (SecureString), never in chat or Git. In
 claude.ai, add a second connector with this key for the regulations address (for example "Builders Regulations
 Evals"); answer helpers use only that connector. `demo-reset.sh` keeps the key: it now runs migrations before it
 restores the keys.
@@ -199,6 +251,7 @@ restores the keys.
 | `cloudformation/server.yaml` | Yes, in AWS (third attempt; two permission fixes) |
 | `install.sh`, `env-from-ssm.sh` | Yes, on the real server (one bug fixed: log lines mixed into secrets) |
 | `ci-deploy.yml` | Test job yes; deploy job switched on 20 Nov 2026 (repository variables set) |
+| ADR 0025 changes (1 Dec 2026) | Locally in Docker: image built from the hashed lock file; `migrate` service runs migrations and seed; the app has no owner password, is healthy, and its user cannot drop tables; boto3 in the app reads the keys file (`credential_process`, refreshable). Also `cfn-lint`, `shellcheck`, tests. Not yet tried in AWS: the boundary and deploy policy, `app-aws-creds.sh` against STS, hop limit 1 |
 
 ## planning-harvest behind this Caddy (ADR 0024)
 

@@ -31,5 +31,7 @@ figures belong in the designs, not here.
 | [0021](0021-answer-judge-design.md) | Answer judge: search plus Sonnet, pass or fail per criterion, judge chosen by human labels | accepted | – |
 | [0022](0022-regulations-switch-per-firm.md) | Regulations switch per firm, saved and enforced on the server | accepted, not built | – |
 | [0023](0023-split-public-regulations-and-private-builders.md) | Split: public regulations project, private builders project, two servers | proposed | – |
+| [0024](0024-gateway-routes-planning-harvest.md) | The gateway also serves the planning-harvest MCP server | accepted | – |
+| [0025](0025-least-privilege-iam-secrets-and-supply-chain.md) | Least privilege for AWS roles, server secrets and the build chain | accepted, AWS steps open | – |
 
-Next free number: 0021.
+Next free number: 0026.

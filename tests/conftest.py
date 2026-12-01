@@ -11,6 +11,9 @@ from builders_api import db
 from builders_api.db.migrate import migrate
 from builders_api.db.seed import seed
 
+# The server refuses an empty pepper (security.check_pepper); tests use a fixed one unless a test sets its own.
+os.environ.setdefault("API_KEY_PEPPER", "test-pepper")
+
 
 @pytest.fixture()
 def db_url(monkeypatch) -> str:

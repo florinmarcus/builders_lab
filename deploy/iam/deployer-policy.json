@@ -23,11 +23,28 @@
       "Sid": "NetworkServerIpAlarmsSnapshotsLondonOnly",
       "Effect": "Allow",
       "Action": [
-        "ec2:*",
+        "ec2:Describe*",
+        "ec2:CreateVpc", "ec2:DeleteVpc", "ec2:ModifyVpcAttribute",
+        "ec2:CreateSubnet", "ec2:DeleteSubnet", "ec2:ModifySubnetAttribute",
+        "ec2:CreateInternetGateway", "ec2:DeleteInternetGateway",
+        "ec2:AttachInternetGateway", "ec2:DetachInternetGateway",
+        "ec2:CreateRouteTable", "ec2:DeleteRouteTable", "ec2:CreateRoute", "ec2:DeleteRoute", "ec2:ReplaceRoute",
+        "ec2:AssociateRouteTable", "ec2:DisassociateRouteTable",
+        "ec2:CreateSecurityGroup", "ec2:DeleteSecurityGroup",
+        "ec2:AuthorizeSecurityGroupIngress", "ec2:RevokeSecurityGroupIngress",
+        "ec2:AuthorizeSecurityGroupEgress", "ec2:RevokeSecurityGroupEgress",
+        "ec2:RunInstances", "ec2:TerminateInstances", "ec2:StartInstances", "ec2:StopInstances",
+        "ec2:RebootInstances", "ec2:ModifyInstanceAttribute", "ec2:ModifyInstanceMetadataOptions",
+        "ec2:MonitorInstances", "ec2:UnmonitorInstances", "ec2:GetConsoleOutput",
+        "ec2:AssociateIamInstanceProfile", "ec2:DisassociateIamInstanceProfile",
+        "ec2:ReplaceIamInstanceProfileAssociation",
+        "ec2:AllocateAddress", "ec2:ReleaseAddress", "ec2:AssociateAddress", "ec2:DisassociateAddress",
+        "ec2:CreateTags", "ec2:DeleteTags",
         "cloudwatch:PutMetricAlarm",
         "cloudwatch:DeleteAlarms",
         "cloudwatch:DescribeAlarms",
-        "dlm:*"
+        "dlm:CreateLifecyclePolicy", "dlm:GetLifecyclePolicy", "dlm:GetLifecyclePolicies",
+        "dlm:UpdateLifecyclePolicy", "dlm:DeleteLifecyclePolicy", "dlm:TagResource", "dlm:UntagResource"
       ],
       "Resource": "*",
       "Condition": {
@@ -59,37 +76,101 @@
       "Resource": "arn:aws:ssm:eu-west-2:*:parameter/builders-lab/*"
     },
     {
-      "Sid": "RunCommandsOnOurServerForChecks",
+      "Sid": "RunCommandsOnProjectServersOnly",
       "Effect": "Allow",
       "Action": [
         "ssm:SendCommand",
+        "ssm:StartSession"
+      ],
+      "Resource": "arn:aws:ec2:eu-west-2:*:instance/*",
+      "Condition": {
+        "StringEquals": {
+          "ssm:resourceTag/Project": "builders-lab"
+        }
+      }
+    },
+    {
+      "Sid": "RunCommandDocuments",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:SendCommand",
+        "ssm:StartSession"
+      ],
+      "Resource": [
+        "arn:aws:ssm:eu-west-2::document/AWS-RunShellScript",
+        "arn:aws:ssm:eu-west-2:*:document/SSM-SessionManagerRunShell"
+      ]
+    },
+    {
+      "Sid": "CommandResultsAndOwnSessions",
+      "Effect": "Allow",
+      "Action": [
         "ssm:GetCommandInvocation",
         "ssm:ListCommandInvocations",
         "ssm:DescribeInstanceInformation",
-        "ssm:StartSession",
+        "ssm:DescribeParameters",
         "ssm:TerminateSession",
-        "ssm:DescribeParameters"
+        "ssm:ResumeSession"
       ],
       "Resource": "*"
     },
     {
-      "Sid": "RolesCreatedByTheStackOnly",
+      "Sid": "RolesOnlyWithTheBoundary",
       "Effect": "Allow",
       "Action": [
         "iam:CreateRole",
+        "iam:PutRolePermissionsBoundary",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:DetachRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::*:role/builders-lab-*",
+      "Condition": {
+        "StringLike": {
+          "iam:PermissionsBoundary": "arn:aws:iam::*:policy/builders-lab-prod-boundary"
+        }
+      }
+    },
+    {
+      "Sid": "AttachOnlyKnownPoliciesToBoundedRoles",
+      "Effect": "Allow",
+      "Action": "iam:AttachRolePolicy",
+      "Resource": "arn:aws:iam::*:role/builders-lab-*",
+      "Condition": {
+        "StringLike": {
+          "iam:PermissionsBoundary": "arn:aws:iam::*:policy/builders-lab-prod-boundary"
+        },
+        "ArnEquals": {
+          "iam:PolicyARN": [
+            "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+            "arn:aws:iam::aws:policy/service-role/AWSDataLifecycleManagerServiceRole"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "PassRolesOnlyToEc2AndSnapshots",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::*:role/builders-lab-*",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": ["ec2.amazonaws.com", "dlm.amazonaws.com"]
+        }
+      }
+    },
+    {
+      "Sid": "OtherRoleAndProfileActions",
+      "Effect": "Allow",
+      "Action": [
         "iam:DeleteRole",
         "iam:GetRole",
         "iam:UpdateAssumeRolePolicy",
         "iam:TagRole",
         "iam:UntagRole",
-        "iam:PutRolePolicy",
-        "iam:DeleteRolePolicy",
         "iam:GetRolePolicy",
-        "iam:AttachRolePolicy",
-        "iam:DetachRolePolicy",
         "iam:ListRolePolicies",
         "iam:ListAttachedRolePolicies",
-        "iam:PassRole",
         "iam:CreateInstanceProfile",
         "iam:DeleteInstanceProfile",
         "iam:GetInstanceProfile",
@@ -100,6 +181,40 @@
         "arn:aws:iam::*:role/builders-lab-*",
         "arn:aws:iam::*:instance-profile/builders-lab-*"
       ]
+    },
+    {
+      "Sid": "CreateTheBoundaryOnceThroughCloudFormation",
+      "Effect": "Allow",
+      "Action": "iam:CreatePolicy",
+      "Resource": "arn:aws:iam::*:policy/builders-lab-prod-boundary",
+      "Condition": {
+        "ForAnyValue:StringEquals": {
+          "aws:CalledVia": "cloudformation.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "ReadTheBoundary",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetPolicy",
+        "iam:GetPolicyVersion",
+        "iam:ListPolicyVersions",
+        "iam:ListPolicyTags"
+      ],
+      "Resource": "arn:aws:iam::*:policy/builders-lab-*"
+    },
+    {
+      "Sid": "NeverChangeOrDropTheBoundary",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreatePolicyVersion",
+        "iam:SetDefaultPolicyVersion",
+        "iam:DeletePolicyVersion",
+        "iam:DeletePolicy",
+        "iam:DeleteRolePermissionsBoundary"
+      ],
+      "Resource": "*"
     },
     {
       "Sid": "GitHubOidcProvider",

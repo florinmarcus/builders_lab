@@ -302,6 +302,7 @@ class _Router:
 
 
 def build_app(guard: security.Guard | None = None):
+    security.check_pepper()
     startup_checks()
     mcp_path = mcp_path_from_env()
     regs_path = regulations_path(mcp_path)

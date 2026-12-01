@@ -47,8 +47,9 @@ Firm server at `/mcp/<secret>`, regulations server at `/mcp/<secret>/regulations
 | `get_job_timeline` | firm | delays, "what have I sent?": everything on a job in date order |
 | `show_today` | firm | "show me today": jobs by days left, due jobs, emails of the last 7 days; opens a card in the chat (MCP Apps, `mcp_server/ui/today.html`), plain data elsewhere |
 
-## Security (ADR 0007)
+## Security (ADR 0007, 0025)
 
+- `API_KEY_PEPPER` must be set: the server and the key commands refuse to start without it.
 - `mcp_server/gateway.py` runs before the MCP layer: `/healthz`, kill switch, lockdown, IP block, rate limits,
   secret paths (`/mcp/<MCP_PATH_SECRET>` and `/mcp/<MCP_PATH_SECRET>/regulations`, anything else is 404), API key (`Authorization: Bearer` or `X-API-Key`).
 - The key decides the firm. Expiring keys add a plain `access_notice`; ended keys get a plain `access_ended` message.
@@ -61,6 +62,19 @@ python -m builders_api.admin keys extend --prefix <prefix> --expires 2027-01-31 
 python -m builders_api.admin keys revoke --prefix <prefix>
 python -m builders_api.admin kill on|off|status                                  # manual off switch
 ```
+
+## Locked dependencies (ADR 0025)
+
+The server image installs only from `requirements.txt` at the repo root: exact versions with hashes, wheels only.
+After changing dependencies in `pyproject.toml`, rebuild it (the date skips releases newer than two weeks):
+
+```
+uv pip compile pyproject.toml --extra demo --extra gmail --extra search --universal --python-version 3.13 \
+  --generate-hashes --exclude-newer <today minus 14 days> -o requirements.txt
+```
+
+Dependabot also opens weekly pull requests for it (`.github/dependabot.yml`). Tests and CI still install
+`pip install -e ".[dev]"` from ranges (S170).
 
 ## Tests
 

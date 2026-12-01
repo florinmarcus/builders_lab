@@ -129,21 +129,25 @@ Every step that crosses a boundary speaks JSON, so the server can check it with 
 flowchart TB
     internet(["Internet"]) -->|"80, 443 only"| caddy
     subgraph aws["AWS eu-west-2, own VPC"]
-        subgraph ec2["EC2 t4g.medium, encrypted disk, no SSH"]
+        subgraph ec2["EC2 t4g.medium, encrypted disk, no SSH, metadata hop limit 1"]
             caddy["Caddy, HTTPS"] --> app["MCP server<br/>non-root, read-only"]
             app --> pg[("firm Postgres<br/>app user: no DDL")]
             app --> cdb[("corpus-db<br/>reader login")]
+            mig["migrate, one-off<br/>DB owner"] --> pg
+            host["host scripts<br/>server role"] -->|"Bedrock-only keys file"| app
         end
-        ssm["Parameter Store<br/>secrets, flags"] --> ec2
+        ssm["Parameter Store<br/>exact secrets only;<br/>customer keys in admin/"] --> host
+        bedrock["AppBedrockRole<br/>Bedrock only"] --> host
         snap["daily snapshots, 7 kept"] --> ec2
         alarm["server down → email;<br/>budget alarm"]
+        boundary["permissions boundary<br/>caps every role"]
     end
     admin(["Florin"]) -->|"Session Manager"| ec2
-    gha["GitHub Actions<br/>push to main"] -->|"OIDC role, Run Command"| ec2
+    gha["GitHub Actions<br/>push to main, SHA-pinned"] -->|"OIDC role, Run Command"| ec2
 ```
 
 Every push to `main` runs the tests, then deploys ([upgrade flow](flows/upgrade.md)). Scripts, keys and the kill
-switch: `deploy/README.md` (ADR 0009).
+switch: `deploy/README.md` (ADR 0009). Roles, secrets and the build chain: ADR 0025.
 
 ## 7. Flows
 

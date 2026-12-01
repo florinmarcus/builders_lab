@@ -30,7 +30,8 @@ existing RDS Postgres instance, next to the lab's database. The Builders server 
 
 ## Done (20 Nov 2026)
 
-- Instance `rag-lab-db`, Frankfurt (`eu-central-1`), endpoint `rag-lab-db.ct624uuqgiy1.eu-central-1.rds.amazonaws.com`.
+- Instance `rag-lab-db`, Frankfurt (`eu-central-1`). Its endpoint is in Florin's private notes and the RDS console
+  (this repo is public).
 - First run stopped at "must be able to SET ROLE builders_corpus_owner" (Postgres 16 on RDS: the master user is
   not a full superuser). `corpus-setup-finish.sql` completed it; `corpus-setup.sql` now joins the role first.
 - Reader URL in `/builders-lab/prod/secrets/corpus_reader_url`, owner URL in `/builders-lab/admin/corpus_owner_url`.
@@ -41,9 +42,9 @@ existing RDS Postgres instance, next to the lab's database. The Builders server 
 
 ## Switch the server to the corpus (go-live)
 
-1. **Stack update** (server role gets Bedrock rights; metadata hop limit 2). Same command as the first install,
-   with your usual parameters (`deploy/README.md`):
-   `aws cloudformation deploy --region eu-west-2 --stack-name builders-lab-prod --template-file deploy/cloudformation/server.yaml --capabilities CAPABILITY_IAM --parameter-overrides AlertEmail=<your email>`
+1. **Stack update** (Bedrock rights; since 1 Dec 2026 the app gets them through `AppBedrockRole`, ADR 0025).
+   Same command as the first install, with your usual parameters (`deploy/README.md`):
+   `aws cloudformation deploy --region eu-west-2 --stack-name builders-lab-prod --template-file deploy/cloudformation/server.yaml --capabilities CAPABILITY_NAMED_IAM --parameter-overrides AlertEmail=<your email>`
 2. **Network:** the RDS security group must allow 5432 from the server's Elastic IP (step 2 of "Once").
 3. **Switch on:** `MSYS_NO_PATHCONV=1 aws ssm put-parameter --region eu-west-2 --type String --overwrite --name /builders-lab/prod/rag_enabled --value on`
 4. **Redeploy** (any push to main, or run the pipeline by hand). Each upgrade re-reads Parameter Store

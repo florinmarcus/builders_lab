@@ -1,7 +1,7 @@
 # Status
 
 Where the project is now. The one place for live figures and status (ADR 0020); AGENTS.md and ADRs link here.
-Update this file in the same change as the work. Updated 26 Nov 2026.
+Update this file in the same change as the work. Updated 1 Dec 2026.
 
 ## Branch
 
@@ -9,6 +9,13 @@ Work in progress is on branch `claude/wonderful-wright-rd0v80`: main plus the co
 `parse_pdf` and `parse_adoc`, `CORPUS_REDO`, the table instruction for group headings, with tests), the eval work
 (rule coverage, gate, answer-set judge) and the docs rebuild (ADR 0020). Main is the live, deployed state. The branch
 goes into main only when its work is finished, its tests pass and Florin says yes.
+
+## Security fixes (1 Dec 2026)
+
+On branch `claude/security-hardening`, not merged: fixes from the 30 Nov security review (ADR 0025): permissions
+boundary and a smaller deploy policy, a narrow server role, no container access to it, migrations in their own
+container, pinned Actions, Dependabot and a hashed lock file, no GitHub token. After the merge Florin runs the AWS
+steps in `deploy/README.md` (S172). Not yet tried in AWS (S171).
 
 ## Live
 
