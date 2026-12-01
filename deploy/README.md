@@ -145,8 +145,13 @@ metadata (S3 originals, Parameter Store, Bedrock; S168).
    disk and address. Check the planning-harvest containers come back (`docker ps`).
 6. **Give the app its keys and restart:** `sudo /opt/builders-lab/repo/deploy/scripts/upgrade.sh main`, then ask a
    regulations question (the answer should say `"backend": "corpus"`).
-7. **Replace the deploy user's policy:** create the managed policy and attach it (first install, above), then
-   remove the old inline one: `aws iam delete-user-policy --user-name <deploy user> --policy-name builders-lab-deployer`.
+7. **Replace the deploy user's policy.** If the user already has the managed `builders-lab-deployer` (ours did,
+   from 20 Nov), add a new version: `aws iam create-policy-version --policy-arn arn:aws:iam::<account id>:policy/builders-lab-deployer
+   --policy-document file://deploy/iam/deployer-policy.json --set-as-default` (undo: set the old version back as
+   default). Otherwise create and attach it (first install, above) and remove the old inline one:
+   `aws iam delete-user-policy --user-name <deploy user> --policy-name builders-lab-deployer`.
+
+Phase 1 was done on 1 Dec 2026 (S172). Step 2 failed once as expected; the change set showed no replacement.
 
 ### Phase 2, after planning-harvest uses its own keys file (S168)
 
