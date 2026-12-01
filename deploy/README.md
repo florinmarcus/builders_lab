@@ -106,10 +106,18 @@ private notes, and the stack can tell you:
 
 ## Security update of 1 Dec 2026 (ADR 0025): steps for Florin
 
-Do these once, in this order, after the branch is merged and its deploy has run. Use admin credentials.
+The work comes in two phases, because planning-harvest's containers still use the server role through instance
+metadata (S3 originals, Parameter Store, Bedrock; S168).
 
-1. **Before anything:** check planning-harvest's own deploy (S168). If its containers call AWS through the server
-   role, hop limit 1 will break them; stop here and give it its own keys first.
+- **Phase 1** (deploy now): everything on the branch except its last commit. Hop limit stays 2 and the server role
+  keeps its broad rights (plus a deny on customer keys). Until phase 2, any container could still read the server's
+  secrets through that role, the owner password included.
+- **Phase 2** (the last commit, "do not deploy until planning-harvest is moved"): hop limit 1, server role narrowed
+  to an exact list and capped by the boundary, Bedrock removed from it.
+
+### Phase 1, once, in this order, with admin credentials
+
+1. **Merge the branch up to the commit before the last one**, not the last one.
 2. **The first deploy may fail once** at the migrate step: the old `upgrade.sh` runs, and it migrates from the app
    container, which no longer has the owner password (S142). Nothing changes on the live app. Run it again by hand
    (Session Manager): `sudo /opt/builders-lab/repo/deploy/scripts/upgrade.sh <commit>`.
@@ -132,13 +140,22 @@ Do these once, in this order, after the branch is merged and its deploy has run.
    aws cloudformation describe-change-set --region eu-west-2 --stack-name builders-lab-prod --change-set-name sec-2026-12
    aws cloudformation execute-change-set --region eu-west-2 --stack-name builders-lab-prod --change-set-name sec-2026-12
    ```
-   It adds the boundary, `AppBedrockRole` and the `Project` tag, narrows the roles and sets hop limit 1. The new
-   `UserData` (no token) **stops and starts the server once**: a few minutes down, same disk and address.
-6. **Refresh the app's keys and restart:** `sudo /opt/builders-lab/repo/deploy/scripts/upgrade.sh main`, then ask a
-   regulations question (the answer should say `"backend": "corpus"`). Regulations search is down from step 5 until
-   this step.
+   It adds the boundary (on every role except the server role), `AppBedrockRole`, the `Project` tag and the
+   customer-key deny. The new `UserData` (no token) **stops and starts the server once**: a few minutes down, same
+   disk and address. Check the planning-harvest containers come back (`docker ps`).
+6. **Give the app its keys and restart:** `sudo /opt/builders-lab/repo/deploy/scripts/upgrade.sh main`, then ask a
+   regulations question (the answer should say `"backend": "corpus"`).
 7. **Replace the deploy user's policy:** create the managed policy and attach it (first install, above), then
    remove the old inline one: `aws iam delete-user-policy --user-name <deploy user> --policy-name builders-lab-deployer`.
+
+### Phase 2, after planning-harvest uses its own keys file (S168)
+
+1. Merge the last commit. Stack update as in phase 1 step 5, with admin rights (the server role gets the boundary).
+   No stop and start this time: hop limit and role changes need no restart.
+2. Check: a regulations search, and planning-harvest's search and its next nightly run.
+3. From inside the app container, the metadata address must no longer answer:
+   `dc exec -T app python -c "import urllib.request; urllib.request.urlopen('http://169.254.169.254/latest/api/token', timeout=2)"`
+   should fail.
 
 ## Run a command on the server
 
@@ -251,7 +268,7 @@ restores the keys.
 | `cloudformation/server.yaml` | Yes, in AWS (third attempt; two permission fixes) |
 | `install.sh`, `env-from-ssm.sh` | Yes, on the real server (one bug fixed: log lines mixed into secrets) |
 | `ci-deploy.yml` | Test job yes; deploy job switched on 20 Nov 2026 (repository variables set) |
-| ADR 0025 changes (1 Dec 2026) | Locally in Docker: image built from the hashed lock file; `migrate` service runs migrations and seed; the app has no owner password, is healthy, and its user cannot drop tables; boto3 in the app reads the keys file (`credential_process`, refreshable). Also `cfn-lint`, `shellcheck`, tests. Not yet tried in AWS: the boundary and deploy policy, `app-aws-creds.sh` against STS, hop limit 1 |
+| ADR 0025 changes (1 Dec 2026) | Locally in Docker: image built from the hashed lock file; `migrate` service runs migrations and seed; the app has no owner password, is healthy, and its user cannot drop tables; boto3 in the app reads the keys file (`credential_process`, refreshable). Also `cfn-lint`, `shellcheck`, tests. Not yet tried in AWS: the boundary and deploy policy, `app-aws-creds.sh` against STS, phase 2 (hop limit 1) |
 
 ## planning-harvest behind this Caddy (ADR 0024)
 

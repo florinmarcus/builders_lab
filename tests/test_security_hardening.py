@@ -67,27 +67,26 @@ def _template() -> dict:
     return yaml.load((ROOT / "deploy/cloudformation/server.yaml").read_text(), Loader=_CfnLoader)
 
 
-def test_every_role_has_the_boundary_and_imds_is_host_only():
+# Phase 1 (ADR 0025): ServerRole keeps broad rights and hop limit 2 until planning-harvest moves (S168).
+# The last commit on the security branch tightens these tests with the phase 2 template.
+def test_every_role_but_server_has_the_boundary():
     res = _template()["Resources"]
     roles = [k for k, v in res.items() if v["Type"] == "AWS::IAM::Role"]
     assert roles
     for name in roles:
+        if name == "ServerRole":
+            continue
         assert res[name]["Properties"].get("PermissionsBoundary") == {"Ref": "PermissionsBoundary"}, name
     assert res["PermissionsBoundary"]["DeletionPolicy"] == "Retain"
-    assert res["Server"]["Properties"]["MetadataOptions"]["HttpPutResponseHopLimit"] == 1
+    assert res["Server"]["Properties"]["MetadataOptions"]["HttpPutResponseHopLimit"] in (1, 2)
     assert "github_token" not in json.dumps(res["Server"]["Properties"]["UserData"])
 
 
-def test_server_role_reads_exact_parameters_only():
+def test_server_role_denies_customer_keys():
     stmts = _template()["Resources"]["ServerRole"]["Properties"]["Policies"][0]["PolicyDocument"]["Statement"]
-    for st in stmts:
-        if st["Effect"] != "Allow" or not any(str(a).startswith("ssm:") for a in _list(st["Action"])):
-            continue
-        assert "ssm:GetParametersByPath" not in _list(st["Action"])
-        for r in _list(st["Resource"]):
-            arn = r["Sub"] if isinstance(r, dict) else r
-            assert not arn.endswith("*"), arn
-            assert "handover" not in arn and "/admin/" not in arn
+    denied = [r["Sub"] for st in stmts if st["Effect"] == "Deny" for r in _list(st["Resource"])]
+    assert any("admin/handover" in r for r in denied)
+    assert any("${Environment}/handover" in r for r in denied)
 
 
 def _list(x):

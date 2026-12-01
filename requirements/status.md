@@ -13,9 +13,10 @@ goes into main only when its work is finished, its tests pass and Florin says ye
 ## Security fixes (1 Dec 2026)
 
 On branch `claude/security-hardening`, not merged: fixes from the 30 Nov security review (ADR 0025): permissions
-boundary and a smaller deploy policy, a narrow server role, no container access to it, migrations in their own
-container, pinned Actions, Dependabot and a hashed lock file, no GitHub token. After the merge Florin runs the AWS
-steps in `deploy/README.md` (S172). Not yet tried in AWS (S171).
+boundary and a smaller deploy policy, migrations in their own container, pinned Actions, Dependabot and a hashed
+lock file, no GitHub token, Bedrock-only keys for the app. Phase 2 (narrow server role, hop limit 1) is the branch's
+last commit and waits for planning-harvest to get its own keys (S168). After the merge Florin runs the AWS steps in
+`deploy/README.md` (S172). Not yet tried in AWS (S171).
 
 ## Live
 

@@ -32,7 +32,7 @@ flowchart TB
         b -. caps .-> roles
     end
     subgraph ec2["server"]
-        host["host scripts"] -->|"metadata, hop limit 1"| sr
+        host["host scripts"] -->|"metadata, hop limit 1 (phase 2)"| sr
         host -->|"assume, every 15 min"| ar
         host -->|"creds file, read-only"| app["app container<br/>app DB user only"]
         mig["migrate (one-off)<br/>DB owner"]
@@ -55,7 +55,11 @@ flowchart TB
 6. **Build chain:** Actions pinned to full commit SHAs, Dependabot for Actions and pip, the image installs from a
    hashed lock file (`requirements.txt`), wheels only. The lock skips releases newer than two weeks.
 7. **No GitHub token:** the repo is public, so the server clones without one.
-8. **Smaller fixes:** an empty `API_KEY_PEPPER` stops the server at startup; the today card only accepts messages
+8. **In two phases.** planning-harvest (0024) runs on this server and its containers use the server role through
+   metadata (S3 originals, Parameter Store, Bedrock). So points 3 and 4 wait: phase 1 keeps hop limit 2 and the
+   server role's broad rights (with a deny on customer keys and no boundary on that role); phase 2, the last commit
+   on the branch, applies them once planning-harvest has its own keys file (parking lot S168).
+9. **Smaller fixes:** an empty `API_KEY_PEPPER` stops the server at startup; the today card only accepts messages
    from the window that embeds it; production ids, addresses and parameter names are out of the public docs.
 
 ## Options considered
@@ -72,8 +76,8 @@ flowchart TB
 
 - The first stack update after this change must run with admin rights, then the new deploy policy replaces the old
   inline one. Changing the `UserData` stops and starts the server once (a few minutes down; no replacement).
-- planning-harvest (0024) shares this server. If its containers used the server role through metadata, hop limit 1
-  breaks that; check before the stack update (parking lot S168).
+- Until phase 2, any container on the server can still reach the server role, so the owner password in Parameter
+  Store is not fully out of the app's reach (point 5 holds for its environment only).
 - A new parameter the server needs must be added to the server role's list and the boundary allows only
   `/builders-lab/<env>/*`.
 - Dependency updates arrive as Dependabot pull requests; merging one deploys.

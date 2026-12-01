@@ -109,8 +109,8 @@ Resources:
         - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0 }
 
   # ---------------------------------------------------------------- permissions boundary (ADR 0025)
-  # Every role in this stack carries this boundary, and the deploy user may only create or change roles that
-  # carry it (deploy/iam/deployer-policy.json). So no role made by the stack, or by the deploy user, can ever
+  # Every role in this stack carries this boundary (ServerRole from phase 2, S168), and the deploy user may only
+  # create or change roles that carry it (deploy/iam/deployer-policy.json). So no role made by the stack, or by the deploy user, can ever
   # do more than this list, whatever policy is attached to it. The deploy user may not edit or delete it:
   # a change to this policy is done by an admin (deploy/README.md).
   PermissionsBoundary:
@@ -205,64 +205,33 @@ Resources:
             Resource: !Sub "arn:${AWS::Partition}:events:${AWS::Region}:${AWS::AccountId}:rule/AwsDataLifecycleRule.managed-cwe.*"
 
   # ---------------------------------------------------------------- server identity
-  # The host only: the instance metadata hop limit is 1, so containers cannot use this role.
+  # PHASE 1 (ADR 0025): planning-harvest's containers still use this role through instance metadata (S3 originals,
+  # SSM, Bedrock), so it keeps its broad rights, no boundary (the boundary would cut rights it may need), and the hop
+  # limit stays 2. Phase 2 (the last commit on the security branch, after S168) narrows it and sets hop limit 1.
+  # The deploy user cannot change this role while it has no boundary: stack updates that touch it need an admin.
   ServerRole:
     Type: AWS::IAM::Role
     Properties:
-      PermissionsBoundary: !Ref PermissionsBoundary
       AssumeRolePolicyDocument:
         Version: "2012-10-17"
         Statement:
           - { Effect: Allow, Principal: { Service: ec2.amazonaws.com }, Action: sts:AssumeRole }
       ManagedPolicyArns:
-        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore   # Session Manager, Run Command (cut by the boundary)
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore   # Session Manager, Run Command
       Policies:
         - PolicyName: builders-lab-server
           PolicyDocument:
             Version: "2012-10-17"
             Statement:
-              - Sid: ReadSettingsAndSecrets   # deploy/scripts/env-from-ssm.sh and app-aws-creds.sh, nothing else
+              - Sid: OwnSettingsAndSecrets
                 Effect: Allow
-                Action: [ssm:GetParameter, ssm:GetParameters]
-                Resource:
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/domain"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/tls_directive"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/support_contact"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/rag_enabled"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/app_bedrock_role_arn"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/postgres_password"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/app_db_password"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/api_key_pepper"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/mcp_path_secret"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/corpus_super_password"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/corpus_owner_password"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/corpus_reader_password"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/corpus_reader_url"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/builder_inbox"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/simulator_senders"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/gmail_token"
-              - Sid: CreateRandomSecretsOnce   # env-from-ssm.sh, first run only (--no-overwrite)
-                Effect: Allow
-                Action: ssm:PutParameter
-                Resource:
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/postgres_password"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/app_db_password"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/api_key_pepper"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/mcp_path_secret"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/corpus_super_password"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/corpus_owner_password"
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/secrets/corpus_reader_password"
-              - Sid: NeverOverwriteASecret
-                Effect: Deny
-                Action: ssm:PutParameter
-                Resource: "*"
-                Condition:
-                  StringEquals: { "ssm:Overwrite": "true" }
-              - Sid: NeverAdminOrHandoverParameters   # customer keys live under /builders-lab/admin/
+                Action: [ssm:GetParameter, ssm:GetParameters, ssm:GetParametersByPath, ssm:PutParameter]
+                Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/*"
+              - Sid: NeverCustomerKeys   # customer keys live under /builders-lab/admin/handover/ (ADR 0025)
                 Effect: Deny
                 Action: "ssm:*"
                 Resource:
-                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/admin/*"
+                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/admin/handover/*"
                   - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/builders-lab/${Environment}/handover/*"
               - Sid: SecureStringsWithDefaultKey
                 Effect: Allow
@@ -270,6 +239,16 @@ Resources:
                 Resource: "*"
                 Condition:
                   StringEquals: { "kms:ViaService": !Sub "ssm.${AWS::Region}.amazonaws.com" }
+              - Sid: RegulationsSearchEmbedLondonRerankFrankfurt   # ADR 0013; removed in phase 2 (the app uses AppBedrockRole)
+                Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:bedrock:eu-west-2::foundation-model/amazon.titan-embed-text-v2:0"
+                  - !Sub "arn:${AWS::Partition}:bedrock:eu-central-1::foundation-model/amazon.rerank-v1:0"
+              - Sid: RegulationsSearchRerankApi
+                Effect: Allow
+                Action: bedrock:Rerank
+                Resource: "*"
               - Sid: GetShortCredentialsForTheApp   # app-aws-creds.sh: Bedrock-only keys for the app container
                 Effect: Allow
                 Action: sts:AssumeRole
@@ -358,9 +337,9 @@ Resources:
       SubnetId: !Ref Subnet
       SecurityGroupIds: [!Ref WebSg]
       IamInstanceProfile: !Ref ServerProfile
-      # IMDSv2 only; hop limit 1 so no container can reach the server role (ADR 0025). The app gets
-      # Bedrock-only keys from deploy/scripts/app-aws-creds.sh instead.
-      MetadataOptions: { HttpTokens: required, HttpEndpoint: enabled, HttpPutResponseHopLimit: 1 }
+      # IMDSv2 only. Hop limit 2 for now: planning-harvest's containers still use the server role (S168).
+      # The app already uses Bedrock-only keys from deploy/scripts/app-aws-creds.sh. Phase 2 sets 1 (ADR 0025).
+      MetadataOptions: { HttpTokens: required, HttpEndpoint: enabled, HttpPutResponseHopLimit: 2 }
       BlockDeviceMappings:
         - DeviceName: /dev/xvda
           Ebs: { VolumeSize: 30, VolumeType: gp3, Encrypted: true, DeleteOnTermination: false }
