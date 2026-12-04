@@ -28,6 +28,12 @@ figures belong in the designs, not here.
 | [0018](0018-parse-profiles-per-document-family.md) | Parse profiles per document family | proposed | – |
 | [0019](0019-main-model-does-the-work-skills-not-sub-agents.md) | The main model does the work; skills, not sub-agents | accepted, built | – |
 | [0020](0020-docs-structure-one-source-of-truth.md) | Docs structure, one source of truth | accepted | – |
-| [0026](0026-key-in-connector-link.md) | One secret link per firm: the key in the connector address | accepted, on the branch | – |
+| [0021](0021-answer-judge-design.md) | Answer judge: search plus Sonnet, pass or fail per criterion, judge chosen by human labels | accepted | – |
+| [0022](0022-regulations-switch-per-firm.md) | Regulations switch per firm, saved and enforced on the server | accepted, not built | – |
+| [0023](0023-split-public-regulations-and-private-builders.md) | Split: public regulations project, private builders project, two servers | proposed | – |
+| [0024](0024-gateway-routes-planning-harvest.md) | The gateway also serves the planning-harvest MCP server | accepted | – |
+| [0025](0025-least-privilege-iam-secrets-and-supply-chain.md) | Least privilege for AWS roles, server secrets and the build chain | accepted, AWS steps open | – |
 
-Next free number: 0022.
+| [0026](0026-key-in-connector-link.md) | One secret link per firm: the key in the connector address | accepted, built | – |
+
+Next free number: 0027.

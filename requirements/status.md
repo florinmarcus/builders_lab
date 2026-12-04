@@ -5,14 +5,22 @@ Update this file in the same change as the work. Updated 4 Dec 2026.
 
 ## Branch
 
-Branch `claude/wonderful-wright-rd0v80` is main (live, deployed) plus the parked WhatsApp note (N23) and the key in
-the connector link (ADR 0026: `/mcp/<key>`, old shared path kept until S175). The branch goes into main only when
-its tests pass and Florin says yes; then Florin reconnects both connectors with the new links.
+Branch `claude/wonderful-wright-rd0v80` (the parked WhatsApp note N23 and key links, ADR 0026) was merged into main
+on 4 Dec 2026 with Florin's yes. Next: Florin reconnects both connectors with key links and sends Robert his.
+
+## Security fixes (1 Dec 2026)
+
+On branch `claude/security-hardening`, not merged: fixes from the 30 Nov security review (ADR 0025): permissions
+boundary and a smaller deploy policy, migrations in their own container, pinned Actions, Dependabot and a hashed
+lock file, no GitHub token, Bedrock-only keys for the app. Phase 2 (narrow server role, hop limit 1) is the branch's
+last commit and waits for planning-harvest to get its own keys (S168). After the merge Florin runs the AWS steps in
+`deploy/README.md` (S172). Not yet tried in AWS (S171).
 
 ## Live
 
-- Two MCP servers on AWS London behind the same API keys (ADR 0015): firm data at `/mcp/<key>` (11 tools) and
-  regulations at `/mcp/<key>/regulations` (3 tools); the key is in the link (ADR 0026, on the branch until merged). Tool list: `system/api/README.md`. Deploy: `deploy/README.md`.
+- Two MCP servers on AWS London behind the same API keys (ADR 0015): firm data at `/mcp/<key>` (12 tools; `show_today` opens a card in the chat; each firm gets its own client file with the instructions) and
+  regulations at `/mcp/<key>/regulations` (3 tools). The key is in the link (ADR 0026); the old shared path still works until S175. Tool list: `system/api/README.md`. Deploy: `deploy/README.md`.
+- The same gateway also serves the separate planning-harvest MCP server at `/planning/mcp/<key>` (ADR 0024).
 - Mock firm "Marcus Limited" (`system/data/mock/`), ingestion of demo email, plain-code answer checks
   (`verify_answer`).
 - Regulations search on the London server since 24 Nov 2026: `corpus-db` container, 58,032 chunks from 197 sources,
@@ -39,10 +47,11 @@ its tests pass and Florin says yes; then Florin reconnects both connectors with 
 
 Plan and step status: [evals/PLAN.md](../evals/PLAN.md). Rule coverage is the main score since 25 Nov 2026; no
 baseline is set yet (S151, S153).
+Answer judge: design agreed 26 Nov 2026 (ADR 0021); reference answers cleaned (S146); the first Sonnet run on dev stopped at 17 of 342 on the demo firm's daily limit; next, the eval key (S161), then the run.
 
 ## Next, in order
 
-1. Merge the key-link change (ADR 0026) and move both connectors to key links; then S175.
+1. Move both connectors to key links (ADR 0026) and send Robert his link; then S175.
 2. Florin's spot check of the corpus and a sample of rules and verdicts.
 3. Chunk, embed, load and switch the live index.
 4. Set the eval baseline (S151) and measure.

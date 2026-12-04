@@ -8,6 +8,8 @@ exec 9>"$BASE/.upgrade.lock"; flock -n 9 || die "another upgrade is running"
 mkdir -p "$STATE_DIR"
 
 cd "$REPO_DIR" || exit 1
+# The repo is public: drop any token an older install left in the remote URL (ADR 0025).
+git remote set-url origin "$REPO_URL"
 git fetch --quiet --tags origin
 sha=$(git rev-parse --verify --quiet "origin/$VERSION^{commit}" || git rev-parse --verify "$VERSION^{commit}")
 short=${sha:0:12}
@@ -18,6 +20,12 @@ git checkout --quiet --detach "$sha"
 # Settings and secrets from Parameter Store, every upgrade, so new ones (e.g. rag_enabled, corpus_reader_url) take
 # effect. Region from /etc/environment may be missing under SSM Run Command, hence the default.
 AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-eu-west-2} "$REPO_DIR/deploy/scripts/env-from-ssm.sh"
+# The app's Bedrock-only AWS keys (ADR 0025), now and every 15 minutes. Here, not only in install.sh, so a server
+# installed before this change gets the cron entry too.
+AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-eu-west-2} "$REPO_DIR/deploy/scripts/app-aws-creds.sh" \
+  || log "WARNING: no app AWS keys; regulations search will fail until app-aws-creds.sh works"
+echo "*/15 * * * * root BASE=$BASE SSM_PREFIX=$SSM_PREFIX AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-eu-west-2} $REPO_DIR/deploy/scripts/app-aws-creds.sh >> /var/log/builders-app-aws.log 2>&1" \
+  > /etc/cron.d/builders-app-aws
 # DOCKER_BUILD_EXTRA: optional extra flags, e.g. for a build behind a proxy (empty on the server)
 # shellcheck disable=SC2086
 docker build --quiet ${DOCKER_BUILD_EXTRA:-} -t "builders-api:$short" "$REPO_DIR" >/dev/null
@@ -40,7 +48,7 @@ if [ -n "$prev" ]; then
   backup=$("$REPO_DIR/deploy/scripts/backup.sh" "before-$short" | tail -1)
 fi
 
-applied=$(dc run --rm --no-deps app python -m builders_api.db.migrate)
+applied=$(dc run --rm --no-deps migrate python -m builders_api.db.migrate)   # owner password only here
 log "$applied"
 case "$applied" in *"nothing new"*) ;; *) migrated=yes ;; esac
 

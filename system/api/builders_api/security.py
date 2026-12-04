@@ -24,11 +24,23 @@ log = logging.getLogger(__name__)
 WARN_DAYS = 14
 
 
+class PepperMissingError(RuntimeError):
+    """API_KEY_PEPPER is empty: key hashes would use no server secret."""
+
+
 def _pepper() -> bytes:
     pepper = os.environ.get("API_KEY_PEPPER", "")
     if not pepper:
-        log.warning("API_KEY_PEPPER not set: key hashes use no server secret")
+        raise PepperMissingError(
+            "API_KEY_PEPPER must be set (a long random string, see .env.example). "
+            "Without it, key hashes use no server secret."
+        )
     return pepper.encode()
+
+
+def check_pepper() -> None:
+    """Fail at startup, not at the first request, if the pepper is missing."""
+    _pepper()
 
 
 def hash_key(key: str) -> str:

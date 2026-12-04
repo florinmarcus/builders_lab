@@ -1,0 +1,17 @@
+# Weekly update pull requests for the pinned GitHub Actions (commit SHAs) and the Python lock file (ADR 0025).
+# Dependabot opens PRs into main; nothing merges by itself. Merging deploys, so check each one first.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ["*"] }
+  - package-ecosystem: pip
+    directory: /                # requirements.txt (hashed lock, built into the server image) and pyproject.toml
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 5
+    groups:
+      python: { patterns: ["*"] }

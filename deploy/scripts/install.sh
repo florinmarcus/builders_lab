@@ -31,11 +31,8 @@ fi
 
 log "code"
 mkdir -p "$BASE"
-token=$(aws ssm get-parameter --name "$SSM_PREFIX/secrets/github_token" --with-decryption \
-        --query Parameter.Value --output text 2>/dev/null || true)
-url=$REPO_URL
-if [ -n "$token" ] && [ "$token" != "None" ]; then url=${REPO_URL/https:\/\//https:\/\/x-access-token:$token@}; fi
-if [ ! -d "$BASE/repo/.git" ]; then git clone --quiet "$url" "$BASE/repo"; else git -C "$BASE/repo" remote set-url origin "$url"; fi
+# The repo is public: no token (an older install put one in the remote URL; set-url removes it).
+if [ ! -d "$BASE/repo/.git" ]; then git clone --quiet "$REPO_URL" "$BASE/repo"; else git -C "$BASE/repo" remote set-url origin "$REPO_URL"; fi
 
 log "settings and secrets"
 "$BASE/repo/deploy/scripts/env-from-ssm.sh"

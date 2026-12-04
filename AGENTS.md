@@ -74,6 +74,7 @@ No local Postgres? Any throwaway Postgres 16 works; CI starts one.
 6. **Record decisions** as short ADRs in `decisions/` (`NNNN-title.md`: context, decision, options considered,
    consequences). Check the next free number first.
 7. **Plain English.** Short sentences, common words, no marketing language.
+   **Replies to Florin: caveman style** (his ask, 4 Dec 2026, every session). Tiny words. No filler, no politeness. Facts, numbers, asks first. Example: "Fix done. Tests pass. Not live. Need: your yes to release." Code, commits and docs stay plain English. Never drop a fact, risk or ask to be short.
 8. **Documents stay outside the system.** `research/`, `requirements/`, `presentation/`, `architecture/` are
    documents. `system/` is code only.
 9. **Not related to LSEG.** Nothing from Florin's employer goes here.

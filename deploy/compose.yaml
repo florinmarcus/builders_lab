@@ -53,7 +53,9 @@ services:
       DATABASE_URL: postgresql://builders_app:${APP_DB_PASSWORD}@db:5432/builders
       CORPUS_READER_URL: ${CORPUS_READER_URL:-}   # read-only regulations corpus (corpus-db, or an outside URL)
       RAG_ENABLED: ${RAG_ENABLED:-off}            # "on" = use it; anything else = fallback search
-      MIGRATE_DATABASE_URL: postgresql://builders_owner:${POSTGRES_PASSWORD}@db:5432/builders
+      # No owner password here: migrations run in the one-off "migrate" service below (ADR 0025).
+      # AWS: Bedrock-only keys from deploy/scripts/app-aws-creds.sh (the server role is out of reach).
+      AWS_CONFIG_FILE: /run/aws-app/config
       HOST: 0.0.0.0
       PORT: "8000"
       FORWARDED_ALLOW_IPS: "*"   # only Caddy can reach this port (internal network)
@@ -69,12 +71,31 @@ services:
     volumes:
       - maildir:/data/mail
       - ${BASE:-/opt/builders-lab}/gmail-token.json:/run/secrets/gmail-token.json:ro
+      - ${BASE:-/opt/builders-lab}/aws-app:/run/aws-app:ro
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     networks: [backend, frontend]
     # no ports: only Caddy talks to the app
+
+  # One-off: schema migrations and the demo seed, as the database owner. The only service that gets the owner
+  # password, and it never runs as a server: `dc run --rm migrate python -m builders_api.db.migrate`.
+  migrate:
+    image: ${APP_IMAGE:-builders-api:local}
+    profiles: ["tools"]
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+    command: ["python", "-m", "builders_api.db.migrate"]
+    environment:
+      DATABASE_URL: postgresql://builders_owner:${POSTGRES_PASSWORD}@db:5432/builders
+      MIGRATE_DATABASE_URL: postgresql://builders_owner:${POSTGRES_PASSWORD}@db:5432/builders
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
 
   # Live email simulator (ADR 0005), off by default: docker compose --profile simulator up -d simulator
   simulator:
