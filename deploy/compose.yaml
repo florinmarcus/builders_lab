@@ -59,7 +59,7 @@ services:
       FORWARDED_ALLOW_IPS: "*"   # only Caddy can reach this port (internal network)
       ALLOWED_HOSTS: ${DOMAIN:?set DOMAIN}
       API_KEY_PEPPER: ${API_KEY_PEPPER:?set API_KEY_PEPPER}
-      MCP_PATH_SECRET: ${MCP_PATH_SECRET:-}   # optional, old links only (ADR 0021, S160)
+      MCP_PATH_SECRET: ${MCP_PATH_SECRET:-}   # optional, old links only (ADR 0026, S175)
       SUPPORT_CONTACT: ${SUPPORT_CONTACT:-Florin}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}

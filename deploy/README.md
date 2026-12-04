@@ -58,10 +58,10 @@ aws iam attach-user-policy --user-name <deploy user> \
    dc exec -T app python -m builders_api.db.seed
    dc exec -T app python -m builders_api.admin keys create --firm oakline --label "Florin, Claude app" --expires 2026-12-31
    ```
-7. **The connector addresses** (ADR 0015, ADR 0021) hold the firm's key: `https://<Domain>/mcp/<key>` (firm data)
+7. **The connector addresses** (ADR 0015, ADR 0026) hold the firm's key: `https://<Domain>/mcp/<key>` (firm data)
    and `https://<Domain>/mcp/<key>/regulations` (regulations library). No header needed. Share a link like a
    password. Claude Code and scripts can use `/mcp` with `Authorization: Bearer <key>` instead. The old
-   `/mcp/<path secret>` with a header key still works until parking lot S160.
+   `/mcp/<path secret>` with a header key still works until parking lot S175.
 8. **Turn on automatic deploys:** in GitHub, Settings, Secrets and variables, Actions, Variables:
    `AWS_DEPLOY_ROLE_ARN` (output DeployRoleArn), `AWS_INSTANCE_ID` (output InstanceId), `DEPLOY_ENABLED` = `true`.
 

@@ -439,7 +439,7 @@ Outputs:
       - !Join ["", [!Join ["-", !Split [".", !Ref Ip]], ".sslip.io"]]
       - !Ref DomainName
   McpUrl:
-    Description: Add the firm's API key (ADR 0021); regulations at the same address plus /regulations.
+    Description: Add the firm's API key (ADR 0026); regulations at the same address plus /regulations.
     Value: !Sub
       - "https://${D}/mcp/<api_key>"
       - D: !If

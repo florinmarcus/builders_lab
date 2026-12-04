@@ -47,7 +47,7 @@ flowchart LR
 | corpus-db | regulations chunks with vectors and keywords | `system/rag/load.py` as the owner login | regulations server as `builders_corpus_reader` (SELECT only) |
 | S3 | raw PDF, HTML, XML, by hash | `system/rag/harvest` | parse step on a build machine |
 | Git | catalogue, saved model fixes, glossary, versioned texts, eval questions, mock data | us | code and tests |
-| Parameter Store | secrets, old path secret (S160), `rag_enabled` and other flags | `install.sh`, Florin | server at start-up |
+| Parameter Store | secrets, old path secret (S175), `rag_enabled` and other flags | `install.sh`, Florin | server at start-up |
 
 Rules: no real firm data in git (mock only). No corpus text in git: only the catalogue and fixes. Secrets only in
 Parameter Store. The regulations server has no connection to the firm database (ADR 0015).

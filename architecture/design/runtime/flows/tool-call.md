@@ -1,7 +1,7 @@
 # Flow: a tool call
 
 One MCP request through security, the tool wrapper and the service layer. Up: [runtime design](../design.md).
-Security decisions: ADR 0007, ADR 0021 (key in the link).
+Security decisions: ADR 0007, ADR 0026 (key in the link).
 
 ```mermaid
 flowchart TB

@@ -1,10 +1,10 @@
-"""Front door for the public endpoint (ADR 0007, ADR 0021). Runs before the MCP layer.
+"""Front door for the public endpoint (ADR 0007, ADR 0026). Runs before the MCP layer.
 
 Order: health check, kill switch, lockdown, IP block, per-IP limit, path, API key, per-key limit.
 Strangers get short generic answers and never reach the MCP layer.
 
-Links (ADR 0021): each firm's key sits in its link, /mcp/<key> (firm) and /mcp/<key>/regulations.
-Also accepted: /mcp and /mcp/regulations with the key in a header, and, until it is removed (parking lot S160),
+Links (ADR 0026): each firm's key sits in its link, /mcp/<key> (firm) and /mcp/<key>/regulations.
+Also accepted: /mcp and /mcp/regulations with the key in a header, and, until it is removed (parking lot S175),
 the old shared secret path /mcp/<MCP_PATH_SECRET> with the key in a header. The MCP apps only ever see the
 internal paths /mcp and /mcp/regulations.
 """
@@ -134,7 +134,7 @@ class Gateway:
 
 
 def legacy_secret_from_env() -> str | None:
-    """The old shared path secret (MCP_PATH_SECRET), kept until every connector uses a key link (parking lot S160)."""
+    """The old shared path secret (MCP_PATH_SECRET), kept until every connector uses a key link (parking lot S175)."""
     secret = os.environ.get("MCP_PATH_SECRET", "").strip()
     if not secret:
         return None

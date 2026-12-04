@@ -1,7 +1,7 @@
 # HTTPS in front of the MCP server. Certificates from Let's Encrypt (TLS_DIRECTIVE = your email),
 # or Caddy's own local certificate for testing (TLS_DIRECTIVE = internal).
 # Logs: JSON on stdout (shipped to CloudWatch on the server). The link segment after /mcp/ (a firm's key,
-# ADR 0021, or the old path secret) and key headers are masked in every log line, including proxy errors.
+# ADR 0026, or the old path secret) and key headers are masked in every log line, including proxy errors.
 {
 	admin off
 	log default {

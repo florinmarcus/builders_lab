@@ -1,10 +1,10 @@
 """Two MCP servers (official SDK's MCPServer, the successor of FastMCP) over streamable HTTP, ADR 0015:
 - firm: one firm's jobs, emails, documents and dates, at /mcp/<key>;
-- regulations: the public regulations library, at /mcp/<key>/regulations (key links: ADR 0021).
+- regulations: the public regulations library, at /mcp/<key>/regulations (key links: ADR 0026).
 One process, one Gateway, the same API keys (parking lot S155).
 
 Every tool: firm from the caller's API key, access check, daily quota, one trace row,
-structured errors (never a stack trace). The Gateway in front refuses strangers (ADR 0007, 0021).
+structured errors (never a stack trace). The Gateway in front refuses strangers (ADR 0007, 0026).
 
 Run: python -m builders_api.mcp_server  (settings in .env.example)
 """

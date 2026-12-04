@@ -1,7 +1,7 @@
 """Keep secrets in MCP links out of the logs.
 
 Request lines from uvicorn include the full path. A link holds either a firm's API key
-(/mcp/bl_..., ADR 0021) or the old shared secret (MCP_PATH_SECRET). Logs are shipped to CloudWatch
+(/mcp/bl_..., ADR 0026) or the old shared secret (MCP_PATH_SECRET). Logs are shipped to CloudWatch
 (deploy/compose.aws.yaml), so every log record is masked before it is written: a key becomes "<key>",
 the old secret "<path-secret>".
 """

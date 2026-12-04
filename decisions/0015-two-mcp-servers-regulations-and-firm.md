@@ -2,7 +2,7 @@
 
 Date: 22 Nov 2026. Status: accepted (Florin, 25 Nov 2026; built the same day). Changes ADR 0004 (one MCP server in front of both stores),
 and touches ADR 0007 (security), ADR 0009 (deploy) and ADR 0011 (plugin).
-Changed by: 0021 (key in the connector link).
+Changed by: 0026 (key in the connector link).
 
 ## Context
 

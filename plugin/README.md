@@ -20,7 +20,7 @@ This gives two connectors (ADR 0015): `builders` (firm data) and `builders-regul
 `/regulations`), with the same key.
 
 In the Claude app (web, desktop, phone), add both connectors by hand instead: Settings, Connectors, Add custom connector,
-Authentication "No sign-in", no header: the key is in the address (ADR 0021). Name them BuildersMCP
+Authentication "No sign-in", no header: the key is in the address (ADR 0026). Name them BuildersMCP
 (address `https://<server>/mcp/<key>`) and BuildersRegulations (the same address plus `/regulations`).
 
 ## Context layers

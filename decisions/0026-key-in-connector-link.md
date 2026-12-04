@@ -1,4 +1,4 @@
-# 0021: One secret link per firm: the API key sits in the connector address
+# 0026: One secret link per firm: the API key sits in the connector address
 
 Date: 4 Dec 2026. Status: accepted (Florin, 4 Dec 2026: "I want to change the way we authenticate against the
 server", like the planning server's "URL per key"; "Go ahead, please").
@@ -27,7 +27,7 @@ flowchart LR
 - Keys, hashing, expiry, grace, revoking, rate limits, IP blocks and lockdown do not change (ADR 0007).
 - The key never reaches the MCP layer: the Gateway rewrites the path. Logs mask any `bl_...` key as `<key>`
   (`logredact.py`); Caddy masks the whole link segment.
-- The old shared secret path keeps working while connectors move over, then goes (parking lot S160).
+- The old shared secret path keeps working while connectors move over, then goes (parking lot S175).
 
 ## Options considered
 

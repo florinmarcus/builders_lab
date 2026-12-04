@@ -35,7 +35,7 @@ flowchart LR
 - **No model on our server** (ADR 0006). All reading, routing and drafting is Claude on the user's plan. The
   server does plain-code work: queries, date sums, checks. Bedrock only embeds and re-ranks search text.
 - **Two servers, one process** (ADR 0015): firm data at `/mcp/<key>`, the public regulations library at
-  `/mcp/<key>/regulations`; the key is in the link (ADR 0021). Same keys, same Gateway. The regulations server cannot reach firm data.
+  `/mcp/<key>/regulations`; the key is in the link (ADR 0026). Same keys, same Gateway. The regulations server cannot reach firm data.
 - **The main model does the work** (ADR 0019). Sub-agents start cold and show nothing until they end, so they are
   used only for big jobs (more than 5 emails, or three or more jobs).
 

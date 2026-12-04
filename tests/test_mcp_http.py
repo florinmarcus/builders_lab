@@ -53,7 +53,7 @@ def _payload(result) -> dict:
 
 
 def _call(url: str, key: str | None, tool: str, args: dict):
-    """key None: the key is already in the link (ADR 0021), no header."""
+    """key None: the key is already in the link (ADR 0026), no header."""
     async def run():
         from mcp.client.streamable_http import create_mcp_http_client, streamable_http_client
         async with create_mcp_http_client(headers={"Authorization": f"Bearer {key}"} if key else None) as client:
@@ -128,7 +128,7 @@ def test_regulations_server_same_key(server, conn):
 
 
 def test_key_link_firm_and_regulations(server, conn):
-    """ADR 0021: the key in the link is enough; no header."""
+    """ADR 0026: the key in the link is enough; no header."""
     key = create_key("oakline", "test", dt.date.today() + dt.timedelta(days=60))
     names, ok = _call(f"{server['base']}/mcp/{key}", None, "get_payment_dates", {"job": "office"})
     assert names == FIRM_TOOLS and ok["job"]["ref"] == "KWY-4"

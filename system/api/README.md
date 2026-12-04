@@ -28,7 +28,7 @@ python -m builders_api.mcp_server  # MCP server on http://HOST:PORT/mcp (streama
 
 ## Tools
 
-Firm server at `/mcp/<key>`, regulations server at `/mcp/<key>/regulations` (ADR 0015, ADR 0021).
+Firm server at `/mcp/<key>`, regulations server at `/mcp/<key>/regulations` (ADR 0015, ADR 0026).
 
 | Tool | Server | Demo moment |
 |---|---|---|
@@ -49,7 +49,7 @@ Firm server at `/mcp/<key>`, regulations server at `/mcp/<key>/regulations` (ADR
 ## Security (ADR 0007)
 
 - `mcp_server/gateway.py` runs before the MCP layer: `/healthz`, kill switch, lockdown, IP block, rate limits,
-  path and key (ADR 0021): the key in the link `/mcp/<key>` or `/mcp/<key>/regulations`; or `/mcp`, `/mcp/regulations` with `Authorization: Bearer` or `X-API-Key`; or the old `/mcp/<MCP_PATH_SECRET>` with a header key until S160. Anything else is 404.
+  path and key (ADR 0026): the key in the link `/mcp/<key>` or `/mcp/<key>/regulations`; or `/mcp`, `/mcp/regulations` with `Authorization: Bearer` or `X-API-Key`; or the old `/mcp/<MCP_PATH_SECRET>` with a header key until S175. Anything else is 404.
 - The key decides the firm. Expiring keys add a plain `access_notice`; ended keys get a plain `access_ended` message.
 - Admin commands (on the server):
 
