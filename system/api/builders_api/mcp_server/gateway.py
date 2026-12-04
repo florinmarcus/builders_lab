@@ -1,14 +1,21 @@
-"""Front door for the public endpoint (ADR 0007). Runs before the MCP layer.
+"""Front door for the public endpoint (ADR 0007, ADR 0021). Runs before the MCP layer.
 
-Order: health check, kill switch, lockdown, IP block, per-IP limit, secret path, API key, per-key limit.
+Order: health check, kill switch, lockdown, IP block, per-IP limit, path, API key, per-key limit.
 Strangers get short generic answers and never reach the MCP layer.
+
+Links (ADR 0021): each firm's key sits in its link, /mcp/<key> (firm) and /mcp/<key>/regulations.
+Also accepted: /mcp and /mcp/regulations with the key in a header, and, until it is removed (parking lot S160),
+the old shared secret path /mcp/<MCP_PATH_SECRET> with the key in a header. The MCP apps only ever see the
+internal paths /mcp and /mcp/regulations.
 """
 
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 import os
+import re
 
 import anyio.to_thread
 
@@ -16,6 +23,25 @@ from builders_api import security
 from builders_api.mcp_server.ratelimit import TokenBucket
 
 log = logging.getLogger(__name__)
+
+FIRM_PATH = "/mcp"
+REGULATIONS_PATH = "/mcp/regulations"
+
+
+def resolve(path: str, legacy_secret: str | None = None) -> tuple[str, str | None] | None:
+    """(internal path, key from the link, or None when the key must come from a header); None for other paths."""
+    path = path.rstrip("/")
+    if path in (FIRM_PATH, REGULATIONS_PATH):
+        return path, None
+    m = re.fullmatch(r"/mcp/([^/]+)(/regulations)?", path)
+    if not m:
+        return None
+    segment, internal = m.group(1), (REGULATIONS_PATH if m.group(2) else FIRM_PATH)
+    if legacy_secret and hmac.compare_digest(segment.encode(), legacy_secret.encode()):
+        return internal, None
+    if segment.startswith("bl_"):
+        return internal, segment
+    return None
 
 
 def _client_ip(scope) -> str:
@@ -56,10 +82,10 @@ async def _reply(send, status: int, code: str, message: str, extra_headers=()) -
 
 
 class Gateway:
-    def __init__(self, app, *, mcp_paths: tuple[str, ...], guard: security.Guard | None = None,
+    def __init__(self, app, *, legacy_secret: str | None = None, guard: security.Guard | None = None,
                  per_ip_per_minute: int = 60, per_key_per_minute: int = 120) -> None:
         self.app = app
-        self.mcp_paths = {p.rstrip("/") for p in mcp_paths}
+        self.legacy_secret = legacy_secret
         self.guard = guard or security.Guard()
         self.per_ip = TokenBucket(per_ip_per_minute)
         self.per_key = TokenBucket(per_key_per_minute)
@@ -80,20 +106,26 @@ class Gateway:
         self.guard.record_request()
         if not self.per_ip.allow(ip):
             return await _reply(send, 429, "rate_limited", "Too many requests. Wait a minute.", [(b"retry-after", b"60")])
-        if path not in self.mcp_paths:
+        route = resolve(path, self.legacy_secret)
+        if route is None:
             self.guard.record_failure(ip, count_for_lockdown=False)
             return await _reply(send, 404, "not_found", "Not found.")
-        key = _key_from_headers(dict(scope.get("headers") or []))
+        internal, link_key = route
+        headers = dict(scope.get("headers") or [])
+        key = link_key or _key_from_headers(headers)  # a key in the link wins over any header
         caller = await anyio.to_thread.run_sync(security.check_key, key) if key else None
         if caller is None:
-            headers = dict(scope.get("headers") or [])
             reason = await anyio.to_thread.run_sync(security.key_failure_reason, key)
+            self.guard.record_failure(ip)
+            if link_key:  # a bad link looks like any unknown page
+                log.warning("404 from %s: link key refused: %s", ip, reason)
+                return await _reply(send, 404, "not_found", "Not found.")
             log.warning("401 from %s: %s (authorization: %s; x-api-key present: %s)", ip, reason,
                         _auth_shape(headers), b"x-api-key" in headers)
-            self.guard.record_failure(ip)
             return await _reply(send, 401, "unauthorised", "Missing or invalid API key.")
         if not self.per_key.allow(caller.key_prefix):
             return await _reply(send, 429, "rate_limited", "Too many requests. Wait a minute.", [(b"retry-after", b"60")])
+        scope = {**scope, "path": internal, "raw_path": internal.encode()}  # the key never goes further in
         token = security.current_caller.set(caller)
         try:
             return await self.app(scope, receive, send)
@@ -101,14 +133,11 @@ class Gateway:
             security.current_caller.reset(token)
 
 
-def mcp_path_from_env() -> str:
-    """The MCP path includes a long random segment, e.g. /mcp/3f9c... (set MCP_PATH_SECRET)."""
+def legacy_secret_from_env() -> str | None:
+    """The old shared path secret (MCP_PATH_SECRET), kept until every connector uses a key link (parking lot S160)."""
     secret = os.environ.get("MCP_PATH_SECRET", "").strip()
+    if not secret:
+        return None
     if len(secret) < 16:
-        raise RuntimeError("MCP_PATH_SECRET must be set to a random string of at least 16 characters.")
-    return f"/mcp/{secret}"
-
-
-def regulations_path(mcp_path: str) -> str:
-    """The regulations server sits under the same secret path (ADR 0015): /mcp/<secret>/regulations."""
-    return mcp_path.rstrip("/") + "/regulations"
+        raise RuntimeError("MCP_PATH_SECRET, if set, must be a random string of at least 16 characters.")
+    return secret

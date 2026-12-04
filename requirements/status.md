@@ -1,19 +1,18 @@
 # Status
 
 Where the project is now. The one place for live figures and status (ADR 0020); AGENTS.md and ADRs link here.
-Update this file in the same change as the work. Updated 26 Nov 2026.
+Update this file in the same change as the work. Updated 4 Dec 2026.
 
 ## Branch
 
-Work in progress is on branch `claude/wonderful-wright-rd0v80`: main plus the corpus work (ligature-glyph fix for
-`parse_pdf` and `parse_adoc`, `CORPUS_REDO`, the table instruction for group headings, with tests), the eval work
-(rule coverage, gate, answer-set judge) and the docs rebuild (ADR 0020). Main is the live, deployed state. The branch
-goes into main only when its work is finished, its tests pass and Florin says yes.
+Branch `claude/wonderful-wright-rd0v80` is main (live, deployed) plus the parked WhatsApp note (N23) and the key in
+the connector link (ADR 0021: `/mcp/<key>`, old shared path kept until S160). The branch goes into main only when
+its tests pass and Florin says yes; then Florin reconnects both connectors with the new links.
 
 ## Live
 
-- Two MCP servers on AWS London behind the same API keys (ADR 0015): firm data at `/mcp/<secret>` (11 tools) and
-  regulations at `/mcp/<secret>/regulations` (3 tools). Tool list: `system/api/README.md`. Deploy: `deploy/README.md`.
+- Two MCP servers on AWS London behind the same API keys (ADR 0015): firm data at `/mcp/<key>` (11 tools) and
+  regulations at `/mcp/<key>/regulations` (3 tools); the key is in the link (ADR 0021, on the branch until merged). Tool list: `system/api/README.md`. Deploy: `deploy/README.md`.
 - Mock firm "Marcus Limited" (`system/data/mock/`), ingestion of demo email, plain-code answer checks
   (`verify_answer`).
 - Regulations search on the London server since 24 Nov 2026: `corpus-db` container, 58,032 chunks from 197 sources,
@@ -43,8 +42,8 @@ baseline is set yet (S151, S153).
 
 ## Next, in order
 
-1. Florin's spot check of the corpus and a sample of rules and verdicts.
-2. Merge the branch into main.
+1. Merge the key-link change (ADR 0021) and move both connectors to key links; then S160.
+2. Florin's spot check of the corpus and a sample of rules and verdicts.
 3. Chunk, embed, load and switch the live index.
 4. Set the eval baseline (S151) and measure.
 5. The ADR 0016 retrieval work: lanes, "too broad", `get_section`, `read_document`.

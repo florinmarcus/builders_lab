@@ -1,8 +1,9 @@
-"""Keep the MCP path secret out of the logs.
+"""Keep secrets in MCP links out of the logs.
 
-Request lines from uvicorn include the full path, and the MCP path holds a secret
-(MCP_PATH_SECRET). Logs are shipped to CloudWatch (deploy/compose.aws.yaml), so every log
-record is masked before it is written: the secret becomes "<path-secret>".
+Request lines from uvicorn include the full path. A link holds either a firm's API key
+(/mcp/bl_..., ADR 0021) or the old shared secret (MCP_PATH_SECRET). Logs are shipped to CloudWatch
+(deploy/compose.aws.yaml), so every log record is masked before it is written: a key becomes "<key>",
+the old secret "<path-secret>".
 """
 
 from __future__ import annotations
@@ -10,8 +11,16 @@ from __future__ import annotations
 import copy
 import logging
 import os
+import re
 
 MASK = "<path-secret>"
+KEY_MASK = "<key>"
+_KEY = re.compile(r"bl_[0-9a-f]+_[A-Za-z0-9_-]+")
+
+
+def _mask(text: str, secret: str) -> str:
+    text = _KEY.sub(KEY_MASK, text)
+    return text.replace(secret, MASK) if secret else text
 
 
 class RedactSecret(logging.Filter):
@@ -20,15 +29,13 @@ class RedactSecret(logging.Filter):
         self.secret = os.environ.get("MCP_PATH_SECRET", "").strip()
 
     def filter(self, record: logging.LogRecord) -> bool:
-        if not self.secret:
-            return True
         # Mask inside the arguments and keep them: uvicorn's access formatter reads record.args.
         if isinstance(record.args, tuple):
-            record.args = tuple(a.replace(self.secret, MASK) if isinstance(a, str) else a for a in record.args)
+            record.args = tuple(_mask(a, self.secret) if isinstance(a, str) else a for a in record.args)
         elif isinstance(record.args, dict):
-            record.args = {k: v.replace(self.secret, MASK) if isinstance(v, str) else v for k, v in record.args.items()}
-        if isinstance(record.msg, str) and self.secret in record.msg:
-            record.msg = record.msg.replace(self.secret, MASK)
+            record.args = {k: _mask(v, self.secret) if isinstance(v, str) else v for k, v in record.args.items()}
+        if isinstance(record.msg, str):
+            record.msg = _mask(record.msg, self.secret)
         return True
 
 

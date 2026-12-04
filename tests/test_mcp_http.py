@@ -52,10 +52,11 @@ def _payload(result) -> dict:
     return json.loads(result.content[0].text)
 
 
-def _call(url: str, key: str, tool: str, args: dict):
+def _call(url: str, key: str | None, tool: str, args: dict):
+    """key None: the key is already in the link (ADR 0021), no header."""
     async def run():
         from mcp.client.streamable_http import create_mcp_http_client, streamable_http_client
-        async with create_mcp_http_client(headers={"Authorization": f"Bearer {key}"}) as client:
+        async with create_mcp_http_client(headers={"Authorization": f"Bearer {key}"} if key else None) as client:
             async with mcp.Client(streamable_http_client(url, http_client=client)) as c:
                 names = {t.name for t in (await c.list_tools()).tools}
                 return names, _payload(await c.call_tool(tool, args))
@@ -78,7 +79,7 @@ def test_tools_over_http_with_key(server, conn):
 def test_strangers_get_nothing(server):
     with httpx.Client() as h:
         assert h.get(server["base"] + "/healthz").status_code == 200
-        assert h.post(server["base"] + "/mcp", json={}).status_code == 404
+        assert h.post(server["base"] + "/mcp/guess", json={}).status_code == 404
         r = h.post(server["url"], json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         assert r.status_code == 401 and "tools" not in r.text
         bad = {"Authorization": "Bearer bl_deadbeef_wrong"}
@@ -124,3 +125,46 @@ def test_regulations_server_same_key(server, conn):
         assert h.post(server["regs"] + "/x", json={}).status_code == 404
     rows = conn.execute("select name, status from traces order by id").fetchall()
     assert [tuple(r) for r in rows] == [("lookup_terms", "ok")]
+
+
+def test_key_link_firm_and_regulations(server, conn):
+    """ADR 0021: the key in the link is enough; no header."""
+    key = create_key("oakline", "test", dt.date.today() + dt.timedelta(days=60))
+    names, ok = _call(f"{server['base']}/mcp/{key}", None, "get_payment_dates", {"job": "office"})
+    assert names == FIRM_TOOLS and ok["job"]["ref"] == "KWY-4"
+    names, out = _call(f"{server['base']}/mcp/{key}/regulations", None, "lookup_terms", {"text": "diriginte"})
+    assert names == REGULATIONS_TOOLS and "error" not in out
+
+
+def test_header_key_on_plain_path(server):
+    key = create_key("oakline", "test", dt.date.today() + dt.timedelta(days=60))
+    names, _ = _call(f"{server['base']}/mcp", key, "list_jobs", {})
+    assert names == FIRM_TOOLS
+    names, _ = _call(f"{server['base']}/mcp/regulations", key, "lookup_terms", {"text": "diriginte"})
+    assert names == REGULATIONS_TOOLS
+
+
+def test_bad_or_revoked_link_looks_like_not_found(server):
+    key = create_key("oakline", "test", dt.date.today() + dt.timedelta(days=60))
+    good = {"Authorization": f"Bearer {key}", "Accept": "application/json, text/event-stream"}
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+    with httpx.Client() as h:
+        # a wrong key in the link fails even with a good header: the link wins
+        r = h.post(f"{server['base']}/mcp/bl_deadbeef_wrong", json=body, headers=good)
+        assert r.status_code == 404 and "tools" not in r.text
+        revoke_key(key.split("_")[1])
+        assert h.post(f"{server['base']}/mcp/{key}", json=body).status_code == 404
+        assert h.post(f"{server['base']}/mcp/{key}", json=body).status_code == 404  # 3rd failure
+        assert h.post(f"{server['base']}/mcp/{key}", json=body).status_code == 403  # now this IP is blocked
+
+
+def test_resolve_paths():
+    from builders_api.mcp_server.gateway import resolve
+    secret = "old-secret-0123456789"
+    assert resolve("/mcp/", secret) == ("/mcp", None)
+    assert resolve("/mcp/regulations", secret) == ("/mcp/regulations", None)
+    assert resolve(f"/mcp/{secret}/regulations", secret) == ("/mcp/regulations", None)
+    assert resolve("/mcp/bl_ab12_xyz", None) == ("/mcp", "bl_ab12_xyz")
+    assert resolve("/mcp/bl_ab12_xyz/regulations/", None) == ("/mcp/regulations", "bl_ab12_xyz")
+    assert resolve("/mcp/guess", secret) is None and resolve(f"/mcp/{secret}", None) is None
+    assert resolve("/mcp/bl_a_b/other", None) is None and resolve("/admin", None) is None

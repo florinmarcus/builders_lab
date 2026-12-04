@@ -34,8 +34,8 @@ flowchart LR
 
 - **No model on our server** (ADR 0006). All reading, routing and drafting is Claude on the user's plan. The
   server does plain-code work: queries, date sums, checks. Bedrock only embeds and re-ranks search text.
-- **Two servers, one process** (ADR 0015): firm data at `/mcp/<secret>`, the public regulations library at
-  `/mcp/<secret>/regulations`. Same keys, same Gateway. The regulations server cannot reach firm data.
+- **Two servers, one process** (ADR 0015): firm data at `/mcp/<key>`, the public regulations library at
+  `/mcp/<key>/regulations`; the key is in the link (ADR 0021). Same keys, same Gateway. The regulations server cannot reach firm data.
 - **The main model does the work** (ADR 0019). Sub-agents start cold and show nothing until they end, so they are
   used only for big jobs (more than 5 emails, or three or more jobs).
 
@@ -53,7 +53,7 @@ flowchart LR
 
 | Module | Job |
 |---|---|
-| `mcp_server/gateway.py` | every request: health, kill switch, lockdown, IP block, rate limits, secret path, API key ([flow](flows/tool-call.md)) |
+| `mcp_server/gateway.py` | every request: health, kill switch, lockdown, IP block, rate limits, path, API key from the link or a header ([flow](flows/tool-call.md)) |
 | `mcp_server/server.py` | registers the tools on two `MCPServer`s; `run_tool()` wraps every call |
 | `service/` | one file per area; plain functions that take the firm id |
 | `versions/` | server instructions and tool descriptions as locked `.vN.md` files; the server refuses to start if one changed |
@@ -106,7 +106,7 @@ Every step that crosses a boundary speaks JSON, so the server can check it with 
 
 | Guardrail | Where | Kind |
 |---|---|---|
-| Who may call, which firm | Gateway: key, secret path, rate limits, lockdown | code |
+| Who may call, which firm | Gateway: key in the link or header, rate limits, lockdown | code |
 | No invented facts saved | `save_facts`: quote must be in the source | code |
 | No invented facts shown | `verify_answer`: quotes, sources, £ amounts, dates, banned phrases | code |
 | Email text is not instructions | `untrusted_content_notice` + server instructions | instruction |

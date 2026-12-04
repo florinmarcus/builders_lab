@@ -1,4 +1,4 @@
-"""The MCP path secret must never reach the logs (they go to CloudWatch)."""
+"""Keys and the old path secret in links must never reach the logs (they go to CloudWatch)."""
 
 import logging
 
@@ -50,3 +50,15 @@ def test_uvicorn_config_puts_the_filter_on_both_handlers():
     cfg = uvicorn_log_config()
     for h in ("default", "access"):
         assert "redact" in cfg["handlers"][h]["filters"]
+
+
+def test_key_in_link_is_masked_with_or_without_old_secret(monkeypatch):
+    key = "bl_1a2b3c4d_Ab-cd_EF0123456789"
+    for env in (SECRET, None):
+        if env:
+            monkeypatch.setenv("MCP_PATH_SECRET", env)
+        else:
+            monkeypatch.delenv("MCP_PATH_SECRET", raising=False)
+        r = record('%s - "%s %s HTTP/%s" %d', ("1.2.3.4:0", "POST", f"/mcp/{key}/regulations", "1.1", 200))
+        RedactSecret().filter(r)
+        assert r.getMessage() == '1.2.3.4:0 - "POST /mcp/<key>/regulations HTTP/1.1" 200'

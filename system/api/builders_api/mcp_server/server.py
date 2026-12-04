@@ -1,10 +1,10 @@
 """Two MCP servers (official SDK's MCPServer, the successor of FastMCP) over streamable HTTP, ADR 0015:
-- firm: one firm's jobs, emails, documents and dates, at /mcp/<secret>;
-- regulations: the public regulations library, at /mcp/<secret>/regulations.
+- firm: one firm's jobs, emails, documents and dates, at /mcp/<key>;
+- regulations: the public regulations library, at /mcp/<key>/regulations (key links: ADR 0021).
 One process, one Gateway, the same API keys (parking lot S155).
 
 Every tool: firm from the caller's API key, access check, daily quota, one trace row,
-structured errors (never a stack trace). The Gateway in front refuses strangers (ADR 0007).
+structured errors (never a stack trace). The Gateway in front refuses strangers (ADR 0007, 0021).
 
 Run: python -m builders_api.mcp_server  (settings in .env.example)
 """
@@ -26,7 +26,7 @@ from builders_api import contracts, quotas, security, terminology, versions
 from builders_api.config import rate_limit_per_minute, support_contact
 from builders_api.db import connection
 from builders_api.errors import AppError
-from builders_api.mcp_server.gateway import Gateway, mcp_path_from_env, regulations_path
+from builders_api.mcp_server.gateway import FIRM_PATH, REGULATIONS_PATH, Gateway, legacy_secret_from_env
 from builders_api.service import documents, inbox, jobs, payments, profile, regulations
 from builders_api.service import facts as facts_service
 from builders_api.service import verify as verify_service
@@ -262,8 +262,7 @@ class _Router:
 
 def build_app(guard: security.Guard | None = None):
     startup_checks()
-    mcp_path = mcp_path_from_env()
-    regs_path = regulations_path(mcp_path)
+    legacy_secret = legacy_secret_from_env()
     host = os.environ.get("HOST", "127.0.0.1")
     allowed = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
     security_settings = None
@@ -284,6 +283,6 @@ def build_app(guard: security.Guard | None = None):
             max_request_body_size=MAX_REQUEST_BYTES,
         )
 
-    router = _Router({mcp_path: http_app(build_server(), mcp_path),
-                      regs_path: http_app(build_regulations_server(), regs_path)})
-    return Gateway(router, mcp_paths=(mcp_path, regs_path), guard=guard, per_ip_per_minute=rate_limit_per_minute())
+    router = _Router({FIRM_PATH: http_app(build_server(), FIRM_PATH),
+                      REGULATIONS_PATH: http_app(build_regulations_server(), REGULATIONS_PATH)})
+    return Gateway(router, legacy_secret=legacy_secret, guard=guard, per_ip_per_minute=rate_limit_per_minute())

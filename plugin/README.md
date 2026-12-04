@@ -12,7 +12,7 @@ claude plugin install builders@builders-lab
 Before starting Claude, set your connector address and key (from Florin):
 
 ```
-export BUILDERS_MCP_URL=https://<server>/mcp/<path secret>
+export BUILDERS_MCP_URL=https://<server>/mcp
 export BUILDERS_API_KEY=bl_...
 ```
 
@@ -20,8 +20,8 @@ This gives two connectors (ADR 0015): `builders` (firm data) and `builders-regul
 `/regulations`), with the same key.
 
 In the Claude app (web, desktop, phone), add both connectors by hand instead: Settings, Connectors, Add custom connector,
-Authentication "No sign-in", header `Authorization: Bearer bl_...` (see `deploy/README.md`). Name them BuildersMCP
-(address `https://<server>/mcp/<path secret>`) and BuildersRegulations (the same address plus `/regulations`).
+Authentication "No sign-in", no header: the key is in the address (ADR 0021). Name them BuildersMCP
+(address `https://<server>/mcp/<key>`) and BuildersRegulations (the same address plus `/regulations`).
 
 ## Context layers
 

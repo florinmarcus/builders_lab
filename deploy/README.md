@@ -58,11 +58,10 @@ aws iam attach-user-policy --user-name <deploy user> \
    dc exec -T app python -m builders_api.db.seed
    dc exec -T app python -m builders_api.admin keys create --firm oakline --label "Florin, Claude app" --expires 2026-12-31
    ```
-7. **The connector addresses** (ADR 0015) are `https://<Domain>/mcp/<path secret>` (firm data) and
-   `https://<Domain>/mcp/<path secret>/regulations` (regulations library). The same key works on both. Read the secret:
-   ```
-   aws ssm get-parameter --region eu-west-2 --with-decryption --name /builders-lab/prod/secrets/mcp_path_secret --query Parameter.Value --output text
-   ```
+7. **The connector addresses** (ADR 0015, ADR 0021) hold the firm's key: `https://<Domain>/mcp/<key>` (firm data)
+   and `https://<Domain>/mcp/<key>/regulations` (regulations library). No header needed. Share a link like a
+   password. Claude Code and scripts can use `/mcp` with `Authorization: Bearer <key>` instead. The old
+   `/mcp/<path secret>` with a header key still works until parking lot S160.
 8. **Turn on automatic deploys:** in GitHub, Settings, Secrets and variables, Actions, Variables:
    `AWS_DEPLOY_ROLE_ARN` (output DeployRoleArn), `AWS_INSTANCE_ID` (output InstanceId), `DEPLOY_ENABLED` = `true`.
 
@@ -77,7 +76,7 @@ aws iam attach-user-policy --user-name <deploy user> \
 ## Logs and security alerts (20 Nov 2026)
 
 - **Logs survive deploys.** The app and Caddy log to CloudWatch (`compose.aws.yaml`, added by `scripts/common.sh` on the server): log groups `/builders-lab/prod/app` and `/builders-lab/prod/caddy`, kept 90 days. `docker logs` still works on the server. Before this, each deploy wiped the log.
-- **No secrets in logs.** The MCP path secret is masked as `<path-secret>` (app: `builders_api/mcp_server/logredact.py`; Caddy: `Caddyfile` log filter). Key headers are dropped from Caddy logs.
+- **No secrets in logs.** A key in a link is masked as `<key>` and the old path secret as `<path-secret>` (app: `builders_api/mcp_server/logredact.py`; Caddy: `Caddyfile` log filter masks the whole link segment). Key headers are dropped from Caddy logs.
 - **Alarms (email via the alert topic):** 10+ rejected keys in 5 minutes; any IP block; any lockdown or security alert; 100+ wrong-path requests in 5 minutes (scanner); 5+ server errors in 5 minutes. Metric namespace `BuildersLab/Security`.
 - Read logs: CloudWatch console, Logs, the log group; or `aws logs tail /builders-lab/prod/app --since 1h --region eu-west-2` (in Git Bash put `MSYS_NO_PATHCONV=1` in front).
 

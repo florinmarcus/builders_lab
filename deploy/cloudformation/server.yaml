@@ -266,8 +266,8 @@ Resources:
         - !Ref AlertTopic   # auto-recover action needs a service-linked role the deploy user may not create
 
   # ---------------------------------------------------------------- logs and security alarms
-  # Container logs survive deploys here (before, each deploy wiped them). The app masks the MCP
-  # path secret before writing (builders_api/mcp_server/logredact.py); Caddy masks it too.
+  # Container logs survive deploys here (before, each deploy wiped them). The app masks keys and the
+  # old path secret in links before writing (builders_api/mcp_server/logredact.py); Caddy masks them too.
   AppLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
@@ -439,9 +439,9 @@ Outputs:
       - !Join ["", [!Join ["-", !Split [".", !Ref Ip]], ".sslip.io"]]
       - !Ref DomainName
   McpUrl:
-    Description: Add the path secret from Parameter Store (secrets/mcp_path_secret).
+    Description: Add the firm's API key (ADR 0021); regulations at the same address plus /regulations.
     Value: !Sub
-      - "https://${D}/mcp/<mcp_path_secret>"
+      - "https://${D}/mcp/<api_key>"
       - D: !If
           - NoDomain
           - !Join ["", [!Join ["-", !Split [".", !Ref Ip]], ".sslip.io"]]

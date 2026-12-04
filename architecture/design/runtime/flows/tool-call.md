@@ -1,7 +1,7 @@
 # Flow: a tool call
 
 One MCP request through security, the tool wrapper and the service layer. Up: [runtime design](../design.md).
-Security decision: ADR 0007.
+Security decisions: ADR 0007, ADR 0021 (key in the link).
 
 ```mermaid
 flowchart TB
@@ -9,12 +9,13 @@ flowchart TB
     g1 -->|"/healthz"| ok(["200"])
     g1 -->|"off or locked"| r503(["503"])
     g1 -->|"blocked"| r403(["403"])
-    g1 --> g2{"2. rate limit per IP<br/>secret path?"}
+    g1 --> g2{"2. rate limit per IP<br/>resolve(): /mcp/&lt;key&gt;, /mcp + header?"}
     g2 -->|"over"| r429(["429"])
     g2 -->|"unknown path"| r404(["404"])
     g2 --> g3{"3. security.check_key()<br/>hash, expiry, revoked"}
-    g3 -->|"no"| r401(["401, failure counted"])
-    g3 --> rt["4. _Router<br/>firm or regulations server"]
+    g3 -->|"bad key in link"| r404b(["404, failure counted"])
+    g3 -->|"bad header key"| r401(["401, failure counted"])
+    g3 --> rt["4. _Router sees /mcp or /mcp/regulations<br/>firm or regulations server"]
     rt --> wrap{"5. run_tool()<br/>access state"}
     wrap -->|"ended"| ended(["plain 'access ended' message"])
     wrap --> q["6. quotas.consume()<br/>then the service function"]
