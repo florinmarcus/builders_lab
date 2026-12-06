@@ -21,9 +21,6 @@
 {$DOMAIN} {
 	tls {$TLS_DIRECTIVE}
 	encode gzip
-	request_body {
-		max_size 256KB
-	}
 	header {
 		-Server
 		Strict-Transport-Security "max-age=31536000"
@@ -42,6 +39,16 @@
 	}
 	# planning-harvest MCP server (its own project on this server, ADR 0024): /planning/mcp/<key> -> planning-mcp:8090
 	handle_path /planning/* {
+		# Request bodies: 256KB everywhere except planning-harvest's owner-only upload route (its ADR 0177), which
+		# takes council PDFs up to 64MB and checks the size again itself (ADR 0027 here).
+		@upload path /upload/*
+		request_body @upload {
+			max_size 64MB
+		}
+		@not_upload not path /upload/*
+		request_body @not_upload {
+			max_size 256KB
+		}
 		# Zero-downtime releases (planning-harvest ADR 0073): the new container starts as planning-mcp-next,
 		# passes /health, then the old one stops; Caddy sends each request to the first healthy upstream.
 		reverse_proxy planning-mcp:8090 planning-mcp-next:8090 {
@@ -55,6 +62,9 @@
 		}
 	}
 	handle {
+		request_body {
+			max_size 256KB
+		}
 		reverse_proxy app:8000
 	}
 }

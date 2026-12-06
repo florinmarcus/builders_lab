@@ -1,7 +1,7 @@
 # Status
 
 Where the project is now. The one place for live figures and status (ADR 0020); AGENTS.md and ADRs link here.
-Update this file in the same change as the work. Updated 4 Dec 2026.
+Update this file in the same change as the work. Updated 6 Dec 2026.
 
 ## Branch
 
@@ -20,7 +20,8 @@ last commit and waits for planning-harvest to get its own keys (S168). After the
 
 - Two MCP servers on AWS London behind the same API keys (ADR 0015): firm data at `/mcp/<key>` (12 tools; `show_today` opens a card in the chat; each firm gets its own client file with the instructions) and
   regulations at `/mcp/<key>/regulations` (3 tools). The key is in the link (ADR 0026); the old shared path still works until S175. Tool list: `system/api/README.md`. Deploy: `deploy/README.md`.
-- The same gateway also serves the separate planning-harvest MCP server at `/planning/mcp/<key>` (ADR 0024).
+- The same gateway also serves the separate planning-harvest MCP server at `/planning/mcp/<key>` (ADR 0024). Its
+  owner-only upload route `/planning/upload/*` takes bodies up to 64MB; everything else 256KB (ADR 0027).
 - Mock firm "Marcus Limited" (`system/data/mock/`), ingestion of demo email, plain-code answer checks
   (`verify_answer`).
 - Regulations search on the London server since 24 Nov 2026: `corpus-db` container, 58,032 chunks from 197 sources,

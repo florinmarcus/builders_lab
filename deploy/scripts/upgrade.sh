@@ -53,6 +53,11 @@ log "$applied"
 case "$applied" in *"nothing new"*) ;; *) migrated=yes ;; esac
 
 dc up -d --remove-orphans app caddy
+# Caddy reads its bind-mounted Caddyfile only at start (admin API off), so restart it when the file changed (S166).
+if [ -n "$prev" ] && ! git diff --quiet "$prev" "$sha" -- deploy/Caddyfile 2>/dev/null; then
+  log "Caddyfile changed: restarting caddy"
+  dc restart caddy
+fi
 
 healthy=no
 for _ in $(seq 1 30); do
@@ -81,6 +86,7 @@ fi
 git checkout --quiet --detach "$prev"
 set_env APP_IMAGE "builders-api:$prev"
 dc up -d app caddy
+git diff --quiet "$prev" "$sha" -- deploy/Caddyfile 2>/dev/null || dc restart caddy
 for _ in $(seq 1 30); do
   dc exec -T app python -m builders_api.healthcheck >/dev/null 2>&1 && break
   sleep 2

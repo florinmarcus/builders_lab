@@ -121,3 +121,16 @@ def test_actions_pinned_to_commit_sha():
 def test_today_card_checks_message_source():
     html = (ROOT / "system/api/builders_api/mcp_server/ui/today.html").read_text()
     assert "ev.source!==window.parent" in html
+
+
+def test_body_limits_only_upload_route_is_large():
+    """ADR 0027: 64MB only on planning-harvest's upload route; 256KB everywhere else."""
+    text = (ROOT / "deploy/Caddyfile").read_text()
+    assert text.count("max_size 64MB") == 1
+    assert "@upload path /upload/*" in text
+    assert text.count("max_size 256KB") == 2
+
+
+def test_upgrade_restarts_caddy_when_caddyfile_changes():
+    text = (ROOT / "deploy/scripts/upgrade.sh").read_text()
+    assert '-- deploy/Caddyfile' in text and "dc restart caddy" in text
