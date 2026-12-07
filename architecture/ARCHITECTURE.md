@@ -2,7 +2,7 @@
 
 Builders Lab: an AI assistant for UK building firms. Claude, on the user's own plan, does the thinking. Our MCP
 servers hold the firm's data, the regulations library and the checks. High level only; details are in the
-[designs](#4-map). Updated 26 Nov 2026. Solid lines = built. Dashed lines = planned or optional.
+[designs](#4-map). Updated 7 Dec 2026. Solid lines = built. Dashed lines = planned or optional.
 
 ## 1. Who talks to what
 
@@ -77,3 +77,22 @@ All agents are Claude, on the user's plan or on a developer's machine. None runs
 
 Also: [decisions (ADRs)](../decisions/), [gaps and shortcuts](../requirements/parking-lot.md),
 [deploy](../deploy/README.md), [tool list](../system/api/README.md).
+
+## 5. Regulations library
+
+```mermaid
+flowchart LR
+    h["Harvest<br/>gov.uk, legislation.gov.uk, HSE"] --> p["Parse<br/>PDF, web, legislation XML"] --> c["Checks<br/>coverage, tables,<br/>model judge"] --> e["Chunk + embed<br/>Titan v2"] --> db[("corpus-db<br/>pgvector")]
+    q(["search_regulations"]) --> s["Vector + BM25<br/>merged"] --> r["Bedrock re-rank"] --> top(["Top passages<br/>section, edition date, link"])
+    db --> s
+```
+
+- **Size (live, 24 Nov 2026):** 58,032 chunks from 197 sources (HSE guidance 67, legislation 52, guidance 46,
+  Approved Documents 23, tax guidance 9), about 1.3 s per search with re-rank. Live figures:
+  [status](../requirements/status.md).
+- **Scope:** versions in force from 1 January 2025, England by default (ADR 0016). Copyright sources (British
+  Standards, PAS, JCT, NEC) are link-only or restricted in `corpus/sources.yaml`; `about_regulations_library`
+  reports the gaps.
+- **Evals:** a 407-question golden set across six builder roles, strict and pooled retrieval metrics, a blind
+  answer judge. Design: [eval design](design/eval/design.md).
+- Details: [ingest design](design/ingest/design.md), [search flow](design/runtime/flows/search-regulations.md).
