@@ -98,7 +98,7 @@ Full list and contracts: [system/api/README.md](system/api/README.md).
 - No chat model on the server: tool input is data, never instructions.
 - Email and calendar actions go through Claude's own connectors, only with the builder's yes.
 
-Details: [ADR 0007](decisions/0007-mcp-server-security.md), [ADR 0026](decisions/) and the
+Details: [ADR 0007](decisions/0007-mcp-server-security.md), [ADR 0026](decisions/0026-key-in-connector-link.md) and the
 [tool-call flow](architecture/design/runtime/flows/tool-call.md).
 
 ## Stack
