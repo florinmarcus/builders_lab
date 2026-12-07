@@ -25,7 +25,8 @@ last commit and waits for planning-harvest to get its own keys (S168). After the
 - **Deploy only on release tags (ADR 0028).** Pushes only run the tests. A tag `vYYYY.MM.DD-N` on `main`: GitHub
   Actions tests, deploys and publishes the
   [release](https://github.com/florinmarcus/building_regulations/releases). The AWS deploy role now trusts only `v*`
-  tags. Merged to `main` 7 Dec 2026. Tags are made on the Releases page (cloud sessions cannot push tags).
+  tags. First release `v2026.12.07-1` on 7 Dec 2026: tests, deploy and release all passed in 2m 49s; the server runs
+  it and both MCP servers answered after. Tags are made on the Releases page (cloud sessions cannot push tags).
 
 ## Live
 
