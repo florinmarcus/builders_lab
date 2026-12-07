@@ -4,10 +4,9 @@ A release tag reaching the live server, with automatic rollback. Up: [runtime de
 Decisions: ADR 0009, ADR 0028 (tags). Commands and keys: `deploy/README.md`.
 
 ```mermaid
-flowchart LR
-    tag(["release.sh: tag vYYYY.MM.DD-N<br/>on main"]) --> ci["1. CI<br/>.github/workflows/ci-deploy.yml<br/>tests, version lock"]
-    ci --> chk["tag name ok, on main"]
-    chk --> run["2. Run Command<br/>OIDC role, trusts v* tags only"]
+flowchart TD
+    tag(["release.sh: tag vYYYY.MM.DD-N<br/>on main"]) --> ci["1. CI<br/>.github/workflows/ci-deploy.yml<br/>tests, version lock, tag on main"]
+    ci --> run["2. Run Command<br/>OIDC role, trusts v* tags only"]
     run --> up["3. upgrade.sh<br/>settings from Parameter Store"]
     up --> b["4. build image<br/>tag = commit,<br/>hashed lock file"]
     b --> bk["5. backup.sh"]
