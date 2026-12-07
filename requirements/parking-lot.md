@@ -3,7 +3,7 @@
 Every corner we cut goes here, so nothing is forgotten after the demo. Use it for code, architecture and security reviews.
 Update it in the same commit as the shortcut. Close an item only when it is done: move it to Closed and say where.
 
-Started 20 Nov 2026. Sorted on 25 Nov 2026 into three groups by when each item must be done: before the firm visits (Sat 28 Nov), before a pilot, later. IDs are never reused; the next free IDs are S177, N24 and Q15. Closed items are at the end.
+Started 20 Nov 2026. Sorted on 25 Nov 2026 into three groups by when each item must be done: before the firm visits (Sat 28 Nov), before a pilot, later. IDs are never reused; the next free IDs are S178, N24 and Q15. Closed items are at the end.
 
 ## Before the firm visits (28 Nov)
 
@@ -98,6 +98,7 @@ Started 20 Nov 2026. Sorted on 25 Nov 2026 into three groups by when each item m
 | S158 | C1 (memory vs connector, `evals/experiments/C1-memory-vs-connector.md`) ran on all 342 dev questions on 26 Nov 2026, but with an Opus judge (same model as both agents), not checked by a person; helpers answered 15 questions at a time | `evals/closed_book.py` | Florin spot-reads some of the 68 disagreements; a second judge family if Bedrock access allows |
 | S175 | Key links (ADR 0026, 4 Dec 2026): the old shared path `/mcp/<MCP_PATH_SECRET>` with a header key still works so current connectors keep working. A key in a link is as powerful as the key: anyone holding the link has the firm's access | `system/api/builders_api/mcp_server/gateway.py`, Parameter Store | Once every connector uses a key link, unset `MCP_PATH_SECRET`, remove its code and parameter; this also closes S31 |
 | S176 | Stack parameter `RepoUrl` still holds the old `builders_lab` address after the 7 Dec 2026 rename: changing it rewrites the server's UserData, which stops and starts the server. It is read only at first boot, and GitHub redirects the old address. The server's git remote and the deploy trust use the new name | `builders-lab-prod` stack, `deploy/README.md` | Set `RepoUrl` with the next planned server change or rebuild |
+| S177 | No tag ruleset yet: anyone with write access could move or delete a release tag `v*`. Claude Code cloud sessions cannot change repo settings (7 Dec 2026) | GitHub repo settings, `deploy/README.md` "Release" | Florin adds the "Release tags" ruleset (steps in `deploy/README.md`) |
 | S159 | In C1 the connector agent answered 3 out-of-scope questions from memory and got 2 badly wrong (planning limits, asbestos UN numbers), against the server rule to say the library does not cover it. Most of its 13 in-scope losses to memory were retrieval misses (the passage exists but was not found), the rest reading errors | `versions/server/regulations.v*.md`, retrieval | Out-of-scope rule sharpened in server text regulations.v3 and the regs-question skill (26 Nov, not yet re-measured); use the missed questions in the baseline and ADR 0016 retrieval work |
 | Q4 | Is a Claude Code scheduled task reliable enough for regular inbox syncs, or do we need Haiku on the server? 24 Nov 2026: still a research preview, tied to one account; pilot fetches live instead (ADR 0017) | ADR 0006 | – |
 | Q6 | Does Florin's employment contract allow this side work, and who owns code he writes outside work? | `requirements/business-plan.md` | – |

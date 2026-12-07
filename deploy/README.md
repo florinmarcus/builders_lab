@@ -89,7 +89,8 @@ deploy fails, a release made on the Releases page is marked pre-release, "(not d
 
 - **Redeploy or roll back:** Actions, "Test and release", Run workflow, "Use workflow from" = the tag. Deploys it
   again; publishes nothing new. `upgrade.sh` also rolls back by itself when the new version is unhealthy.
-- A ruleset ("Release tags") stops `v*` tags being moved or deleted.
+- To add once (S177): Settings, Rules, Rulesets, New tag ruleset "Release tags": target `v*`, restrict updates and
+  deletions, bypass Repository admin. Then a release tag cannot be moved or deleted.
 - A deploy failed? The job log shows the last 40 lines of `upgrade.sh`. The server keeps the previous version.
 
 **If the GitHub repo is renamed or moved:** the deploy role trusts only `repo:<GitHubRepo>:ref:refs/tags/v*` and the

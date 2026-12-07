@@ -32,7 +32,7 @@ flowchart TD
   cannot get AWS credentials, whatever the workflow says.
 - Redeploy or roll back: Actions, "Test and release", Run workflow, choose the tag. No new release is published.
   `upgrade.sh` still rolls back by itself when the new version is unhealthy.
-- A GitHub ruleset keeps `v*` tags from being moved or deleted (only the repo admin can bypass).
+- A GitHub ruleset keeps `v*` tags from being moved or deleted (only the repo admin can bypass; S177).
 
 ## Options considered
 
