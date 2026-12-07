@@ -34,6 +34,8 @@ last commit and waits for planning-harvest to get its own keys (S168). After the
 
 ## Live
 
+- **Regulations server has real users (7 Dec 2026).** Romanian-speaking builders in the UK use it through Claude to
+  check the UK rules; answers in Romanian, official terms and quotes in English (ADR 0012). The firm server is still on mock data.
 - Two MCP servers on AWS London behind the same API keys (ADR 0015): firm data at `/mcp/<key>` (12 tools; `show_today` opens a card in the chat; each firm gets its own client file with the instructions) and
   regulations at `/mcp/<key>/regulations` (3 tools). The key is in the link (ADR 0026); the old shared path still works until S175. Tool list: `system/api/README.md`. Deploy: `deploy/README.md`.
 - The same gateway also serves the separate planning-harvest MCP server at `/planning/mcp/<key>` (ADR 0024). Its

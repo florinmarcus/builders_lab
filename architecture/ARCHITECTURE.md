@@ -36,7 +36,8 @@ flowchart LR
 ```
 
 - **Two servers, one process** (ADR 0015). The regulations server holds public text only and cannot reach firm data.
-- **Mock data only.** The firm is "Marcus Limited" (`system/data/mock/`).
+- **Firm server: mock data only.** The firm is "Marcus Limited" (`system/data/mock/`). The regulations server is live
+  with real users; it holds public text only.
 
 ## 2. Where the intelligence is
 

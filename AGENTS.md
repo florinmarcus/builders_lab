@@ -5,7 +5,7 @@ the AWS stack (`builders-lab-prod`), server paths (`/opt/builders-lab`) and the 
 the old name: renaming them means rebuilding the server.
 
 An AI assistant for UK building firms, first for Romanian-run firms. Claude, on the user's own plan, does the
-thinking; our MCP servers hold firm data, the regulations library, rules and checks. A demo with mock data is live.
+thinking; our MCP servers hold firm data, the regulations library, rules and checks. The regulations server is live with real Romanian-speaking builders in the UK. The firm server is still a demo on mock data.
 
 **Status, live figures and what is next:** [requirements/status.md](requirements/status.md).
 **Gaps and shortcuts:** [requirements/parking-lot.md](requirements/parking-lot.md). Read both before starting.

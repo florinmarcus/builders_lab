@@ -26,7 +26,8 @@ flowchart LR
   the rules come from the library, not from the model's memory.
 - **Every point is cited:** document, section, edition date and a link to the official page.
 - **Never says "compliant" or "safe".** It says what the rules say and what the builder must check.
-- **Romanian or English questions.** Official UK terms and quotes stay in English.
+- **Built for Romanian-speaking builders in the UK.** They ask in Romanian and get the UK rules explained in Romanian,
+  with the official English quote, its section and a link. Official UK terms stay in English.
 
 ## What it covers (England)
 
@@ -54,8 +55,11 @@ Only versions in force from 1 January 2025 are loaded, each with its edition dat
 
 ## Status
 
-Live on AWS London since November 2026, in a pilot with a demo firm on mock data. The evaluation baseline on the
-live library is next.
+- **Regulations server: live, with real users.** Romanian-speaking builders in the UK use it through Claude to check
+  the UK rules. It runs on AWS London. Answers come in Romanian; official terms and quotes stay in English (ADR 0012).
+- **Firm server: still a demo.** It runs on mock data only (the firm "Marcus Limited", `system/data/mock/`). No real
+  firm data.
+- **Next steps:** see [requirements/status.md](requirements/status.md).
 
 Every push runs the tests. A release tag deploys to the live server and publishes a
 [release](https://github.com/florinmarcus/building_regulations/releases): the record of what went live when (ADR 0028).
