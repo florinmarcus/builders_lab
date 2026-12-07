@@ -16,13 +16,16 @@ lock file, no GitHub token, Bedrock-only keys for the app. Phase 2 (narrow serve
 last commit and waits for planning-harvest to get its own keys (S168). After the merge Florin runs the AWS steps in
 `deploy/README.md` (S172). Not yet tried in AWS (S171).
 
-## Repo renamed (7 Dec 2026)
+## Release tags; repo rename fixed (7 Dec 2026)
 
-`builders_lab` is now `florinmarcus/building_regulations` (GitHub redirects old links). Defaults in
-`deploy/cloudformation/server.yaml` and `deploy/scripts/` now use the new name. **Deploys from GitHub fail until the
-stack is updated** with `GitHubRepo=florinmarcus/building_regulations` and the new `RepoUrl`, then on the server
-`git -C /opt/builders-lab/repo remote set-url origin https://github.com/florinmarcus/building_regulations.git`
-(`deploy/README.md`, "If the GitHub repo is renamed"). The live servers keep running meanwhile.
+- **Repo rename fixed 7 Dec 2026.** `builders_lab` is now `florinmarcus/building_regulations`. Stack
+  `builders-lab-prod` updated (deploy role only, no server change) and the server's git remote set to the new name;
+  backup `pre-rename` taken first. Both MCP servers checked after: firm 12 tools, regulations 3. The stack's
+  `RepoUrl` keeps the old name on purpose (S176).
+- **Deploy only on release tags (ADR 0028).** Pushes only run the tests. `deploy/scripts/release.sh "<note>"` tags
+  `main` as `vYYYY.MM.DD-N`; GitHub Actions tests, deploys and publishes the
+  [release](https://github.com/florinmarcus/building_regulations/releases). The AWS deploy role now trusts only `v*`
+  tags. Built on branch `claude/github-repo-rename-deploy-eedrxf`; merge to `main`, then the first release.
 
 ## Live
 
