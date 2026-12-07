@@ -68,3 +68,8 @@ Every push runs the tests. A release tag deploys to the live server and publishe
 | Work on it, with or without an AI agent | [AGENTS.md](AGENTS.md) |
 | See why it was built this way | [decisions/](decisions/) |
 | Release, deploy, roll back | [deploy/README.md](deploy/README.md#release-adr-0028) |
+
+## Licence
+
+[MIT](LICENSE) for the code and docs. Quoted official texts (legislation, Approved Documents, HSE and gov.uk
+guidance) are Crown copyright, used under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
