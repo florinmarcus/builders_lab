@@ -8,7 +8,7 @@ REPO_DIR="$BASE/repo"
 ENV_FILE="$BASE/.env"
 BACKUP_DIR="$BASE/backups"
 STATE_DIR="$BASE/state"          # current_version, previous_version
-REPO_URL=${REPO_URL:-https://github.com/florinmarcus/builders_lab.git}
+REPO_URL=${REPO_URL:-https://github.com/florinmarcus/building_regulations.git}
 SSM_PREFIX=${SSM_PREFIX:-/builders-lab/prod}
 
 log() { printf '%s  %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >&2; }  # stderr: never mixes with captured values

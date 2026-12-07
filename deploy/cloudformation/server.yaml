@@ -36,7 +36,7 @@ Parameters:
     Default: 30
   GitHubRepo:
     Type: String
-    Default: florinmarcus/builders_lab
+    Default: florinmarcus/building_regulations
     Description: >
       owner/name of the GitHub repo allowed to deploy (OIDC trust). If the repo is renamed or moved, set this,
       RepoUrl and GitHubRepoId (if it changed) in a stack update, or deploys from GitHub stop working.
@@ -55,7 +55,7 @@ Parameters:
     Description: "false if the account already has token.actions.githubusercontent.com"
   RepoUrl:
     Type: String
-    Default: https://github.com/florinmarcus/builders_lab.git
+    Default: https://github.com/florinmarcus/building_regulations.git
     Description: Public clone address, read with no token (the repo is public). Update it with GitHubRepo on a rename.
   Version:
     Type: String

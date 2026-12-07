@@ -1,7 +1,7 @@
 # Status
 
 Where the project is now. The one place for live figures and status (ADR 0020); AGENTS.md and ADRs link here.
-Update this file in the same change as the work. Updated 6 Dec 2026.
+Update this file in the same change as the work. Updated 7 Dec 2026.
 
 ## Branch
 
@@ -15,6 +15,14 @@ boundary and a smaller deploy policy, migrations in their own container, pinned 
 lock file, no GitHub token, Bedrock-only keys for the app. Phase 2 (narrow server role, hop limit 1) is the branch's
 last commit and waits for planning-harvest to get its own keys (S168). After the merge Florin runs the AWS steps in
 `deploy/README.md` (S172). Not yet tried in AWS (S171).
+
+## Repo renamed (7 Dec 2026)
+
+`builders_lab` is now `florinmarcus/building_regulations` (GitHub redirects old links). Defaults in
+`deploy/cloudformation/server.yaml` and `deploy/scripts/` now use the new name. **Deploys from GitHub fail until the
+stack is updated** with `GitHubRepo=florinmarcus/building_regulations` and the new `RepoUrl`, then on the server
+`git -C /opt/builders-lab/repo remote set-url origin https://github.com/florinmarcus/building_regulations.git`
+(`deploy/README.md`, "If the GitHub repo is renamed"). The live servers keep running meanwhile.
 
 ## Live
 

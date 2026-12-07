@@ -5,7 +5,7 @@ UK construction skills plus our connector. Install next to Anthropic's Small Bus
 ## Install (Claude Code)
 
 ```
-claude plugin marketplace add florinmarcus/builders_lab
+claude plugin marketplace add florinmarcus/building_regulations
 claude plugin install builders@builders-lab
 ```
 

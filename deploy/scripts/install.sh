@@ -4,7 +4,7 @@
 # CloudFormation runs this at first boot. You can also run it by hand through Session Manager.
 set -euo pipefail
 BASE=${BASE:-/opt/builders-lab}; export BASE
-REPO_URL=${REPO_URL:-https://github.com/florinmarcus/builders_lab.git}
+REPO_URL=${REPO_URL:-https://github.com/florinmarcus/building_regulations.git}
 SSM_PREFIX=${SSM_PREFIX:-/builders-lab/prod}; export SSM_PREFIX
 COMPOSE_VERSION=v2.32.4
 VERSION=${1:-main}
