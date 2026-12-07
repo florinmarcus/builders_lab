@@ -13,7 +13,7 @@ anyway, so the trust rule had to change.
 ## Decision
 
 ```mermaid
-flowchart LR
+flowchart TD
     push(["push to any branch"]) --> t["Tests"]
     tag(["release.sh 'note'<br/>tag vYYYY.MM.DD-N on main"]) --> t2["Tests"]
     t2 --> c{"tag name ok<br/>and on main?"}
