@@ -1,5 +1,6 @@
 # Tests on every push and pull request. A release tag (vYYYY.MM.DD-N, on main) deploys to the live server and
-# publishes a GitHub release (ADR 0028). Make one with deploy/scripts/release.sh. A push to main alone deploys nothing.
+# publishes a GitHub release (ADR 0028). Make the tag on the Releases page ("Draft a new release", new tag, target
+# main, Publish) or with deploy/scripts/release.sh. A push to main alone deploys nothing.
 # Repository variables (ADR 0009):
 #   AWS_DEPLOY_ROLE_ARN  output DeployRoleArn of deploy/cloudformation/server.yaml
 #   AWS_INSTANCE_ID      output InstanceId
@@ -101,7 +102,7 @@ jobs:
     if: github.event_name == 'push'          # a redeploy or rollback (Run workflow) publishes nothing new
     runs-on: ubuntu-24.04
     permissions:
-      contents: write   # create the GitHub release
+      contents: write   # create or update the GitHub release
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with: { fetch-depth: 0 }
@@ -111,12 +112,10 @@ jobs:
         run: |
           set -euo pipefail
           tag=${GITHUB_REF_NAME}
-          # checkout keeps only a lightweight copy of the tag: fetch the annotated one for its message
+          # checkout keeps only a lightweight copy of the tag: fetch the real one, for its message
           git fetch --force --quiet origin "refs/tags/$tag:refs/tags/$tag"
           prev=$(git describe --tags --abbrev=0 --match 'v*' "$tag^" 2>/dev/null || true)
           {
-            git tag -l --format='%(contents)' "$tag" | sed '/-----BEGIN/,$d'
-            echo
             echo "Deployed to the live server by GitHub Actions after the tests passed."
             echo
             echo "## Changes"
@@ -127,5 +126,32 @@ jobs:
             else
               echo "First tagged release. Earlier work deployed from main; see the commit history."
             fi
-          } > notes.md
-          gh release create "$tag" --verify-tag --title "$tag" --notes-file notes.md
+          } > deployed.md
+          if gh release view "$tag" >/dev/null 2>&1; then
+            # Made on the Releases page: keep what was written there, add the deploy result
+            { gh release view "$tag" --json body --jq .body; echo; cat deployed.md; } > notes.md
+            gh release edit "$tag" --title "$tag" --prerelease=false --latest --notes-file notes.md
+          else
+            # Made by release.sh: the annotated tag's message is the note
+            { [ "$(git cat-file -t "$tag")" = tag ] && git tag -l --format='%(contents)' "$tag" | sed '/-----BEGIN/,$d'
+              echo; cat deployed.md; } > notes.md
+            gh release create "$tag" --verify-tag --title "$tag" --notes-file notes.md
+          fi
+
+  deploy-failed:
+    name: Mark the release as not deployed
+    needs: [test, deploy]
+    if: failure() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Mark a release made on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=${GITHUB_REF_NAME}
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$tag" -R "$GITHUB_REPOSITORY" --prerelease --title "$tag (not deployed)"
+          fi
+          echo "::error::$tag was not deployed; the server keeps the previous version"

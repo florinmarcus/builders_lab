@@ -75,15 +75,16 @@ aws iam attach-user-policy --user-name <deploy user> \
 
 ## Release (ADR 0028)
 
-Pushes only run the tests. A release tag deploys:
+Pushes only run the tests. A release tag `vYYYY.MM.DD-N` on `main` deploys. Two ways to make one:
 
-```
-git checkout main && git pull
-deploy/scripts/release.sh "What changes, for whom; schema change yes/no"   # tags origin/main as vYYYY.MM.DD-N
-```
+- **On GitHub (phone or browser):** Releases, "Draft a new release", "Choose a tag": type the new tag (e.g.
+  `v2026.12.07-1`), target `main`, write what changes, Publish.
+- **From a laptop:** `deploy/scripts/release.sh "What changes, for whom; schema change yes/no"` (tags `origin/main`
+  with the next number of the day). Claude Code cloud sessions cannot push tags: their git proxy refuses them.
 
 GitHub Actions ("Test and release") then tests the tag, checks it is on `main`, runs `upgrade.sh` on the server
-through the OIDC role, and publishes a GitHub release with the note and the commits since the last tag. The
+through the OIDC role, and publishes the GitHub release with the note and the commits since the last tag. If the
+deploy fails, a release made on the Releases page is marked pre-release, "(not deployed)". The
 [releases page](https://github.com/florinmarcus/building_regulations/releases) is the list of what went live when.
 
 - **Redeploy or roll back:** Actions, "Test and release", Run workflow, "Use workflow from" = the tag. Deploys it

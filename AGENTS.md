@@ -8,8 +8,9 @@ thinking; our MCP servers hold firm data, the regulations library, rules and che
 
 ## Branches and deploy
 
-Every push runs the tests. Only a release tag deploys to the live server (ADR 0028): `deploy/scripts/release.sh
-"<note>"` tags `origin/main` as `vYYYY.MM.DD-N`; GitHub Actions tests it, deploys it and publishes the release. Work on
+Every push runs the tests. Only a release tag `vYYYY.MM.DD-N` on `main` deploys (ADR 0028): Florin makes it on the
+GitHub Releases page (cloud sessions cannot push tags) or with `deploy/scripts/release.sh`; GitHub Actions tests it,
+deploys it and publishes the release. Work on
 a branch, merge into `main` when the work is finished, its tests pass and Florin says yes, and release only when he
 wants it live. Pull before you push.
 

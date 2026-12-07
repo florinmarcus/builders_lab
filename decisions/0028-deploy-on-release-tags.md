@@ -23,8 +23,9 @@ flowchart TD
     old(["Run workflow on an older tag"]) --> d
 ```
 
-- Tags are `vYYYY.MM.DD-N`, the same scheme as planning-harvest (its ADR 0072). `deploy/scripts/release.sh
-  "<note>"` makes the next one on `origin/main` and pushes it; the note becomes the release text.
+- Tags are `vYYYY.MM.DD-N`, the same scheme as planning-harvest (its ADR 0072). Made on the GitHub Releases page
+  (works from a phone; Claude Code cloud sessions cannot push tags), or with `deploy/scripts/release.sh "<note>"`
+  from a laptop. The note becomes the release text; the pipeline adds the commits and marks a failed deploy.
 - `.github/workflows/ci-deploy.yml` ("Test and release"): tests on every push and pull request; the deploy job runs
   only on a `v*` tag that is on `main`; then a release job publishes the GitHub release.
 - The AWS deploy role trusts only `repo:<GitHubRepo>:ref:refs/tags/v*` (and the numeric-id form). A branch push

@@ -22,10 +22,10 @@ last commit and waits for planning-harvest to get its own keys (S168). After the
   `builders-lab-prod` updated (deploy role only, no server change) and the server's git remote set to the new name;
   backup `pre-rename` taken first. Both MCP servers checked after: firm 12 tools, regulations 3. The stack's
   `RepoUrl` keeps the old name on purpose (S176).
-- **Deploy only on release tags (ADR 0028).** Pushes only run the tests. `deploy/scripts/release.sh "<note>"` tags
-  `main` as `vYYYY.MM.DD-N`; GitHub Actions tests, deploys and publishes the
+- **Deploy only on release tags (ADR 0028).** Pushes only run the tests. A tag `vYYYY.MM.DD-N` on `main`: GitHub
+  Actions tests, deploys and publishes the
   [release](https://github.com/florinmarcus/building_regulations/releases). The AWS deploy role now trusts only `v*`
-  tags. Built on branch `claude/github-repo-rename-deploy-eedrxf`; merge to `main`, then the first release.
+  tags. Merged to `main` 7 Dec 2026. Tags are made on the Releases page (cloud sessions cannot push tags).
 
 ## Live
 

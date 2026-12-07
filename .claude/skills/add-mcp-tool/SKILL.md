@@ -16,6 +16,6 @@ Follow every step. Each one exists because skipping it broke something before.
 7. **Plugin**: give the tool to the specialist(s) that need it (`plugin/agents/<name>.md`, "Tools you may use"), mention it in `plugin/skills/builders-workflow/SKILL.md` and `plugin/claude-app/PROJECT_INSTRUCTIONS.md` if the flow uses it. `claude plugin validate ./plugin`.
 8. **Docs**: the tool table in `system/api/README.md`; the task skill and agent in `architecture/design/runtime/design.md` if they are new; update the tool count in `requirements/status.md`.
 9. **Parking lot**: any shortcut gets a new unique ID in `requirements/parking-lot.md`.
-10. **Commit, merge to main** (pull first), **then release:** `deploy/scripts/release.sh "<note>"` (ADR 0028). The pipeline tests and deploys the tag. Then check `https://<server>/healthz` and, in the Claude app, **reconnect the connector** so it sees the new tool list.
+10. **Commit, merge to main** (pull first), **then release:** a tag on the GitHub Releases page or `deploy/scripts/release.sh "<note>"` (ADR 0028). The pipeline tests and deploys the tag. Then check `https://<server>/healthz` and, in the Claude app, **reconnect the connector** so it sees the new tool list.
 
 Stop and ask Florin if the tool would write data, send anything outside, or call a model.
