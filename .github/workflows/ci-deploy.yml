@@ -1,24 +1,25 @@
-# Tests on every push and pull request. On main, after tests pass, deploy to the server
-# (only once the repository variables below are set; ADR 0009).
+# Tests on every push and pull request. A release tag (vYYYY.MM.DD-N, on main) deploys to the live server and
+# publishes a GitHub release (ADR 0028). Make one with deploy/scripts/release.sh. A push to main alone deploys nothing.
+# Repository variables (ADR 0009):
 #   AWS_DEPLOY_ROLE_ARN  output DeployRoleArn of deploy/cloudformation/server.yaml
 #   AWS_INSTANCE_ID      output InstanceId
 #   DEPLOY_ENABLED       "true"
-name: ci-deploy
+# Redeploy or roll back: Actions, "Test and release", Run workflow, pick the tag under "Use workflow from".
+name: Test and release
 
 on:
   push:
+    branches: ["**"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   test:
+    name: Tests
     runs-on: ubuntu-24.04
     services:
       postgres:
@@ -37,7 +38,11 @@ jobs:
         with: { python-version: "3.13" }
       - run: pip install -e ".[dev]"
       - run: python -m builders_api.versions          # fails if a locked text was edited
-      - run: pytest -q
+      - name: pytest
+        run: |
+          set -o pipefail
+          pytest -q | tee pytest.log
+          echo "### Tests: $(tail -1 pytest.log | tr -d '=')" >> "$GITHUB_STEP_SUMMARY"
       - name: Lint deploy files
         run: |
           pip install cfn-lint shellcheck-py
@@ -45,19 +50,26 @@ jobs:
           shellcheck -x -S warning deploy/scripts/*.sh
 
   deploy:
+    name: Deploy to the live server
     needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
+    # One deploy at a time, never cancelled half way.
+    concurrency: { group: deploy-prod, cancel-in-progress: false }
     # No GitHub 'environment' here: it would change the OIDC subject and break the AWS role's trust rule.
     permissions:
       id-token: write   # OIDC: short-lived AWS credentials, no stored keys
       contents: read
     steps:
-      - name: Show OIDC identity claims (no token printed)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with: { fetch-depth: 0 }
+      - name: Check the tag (name, and on main)
         run: |
-          tok=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-                "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | python3 -c "import sys,json; print(json.load(sys.stdin)['value'])")
-          echo "$tok" | cut -d. -f2 | python3 -c "import sys,json,base64; p=sys.stdin.read().strip(); p+='='*(-len(p)%4); c=json.loads(base64.urlsafe_b64decode(p)); print({k: c.get(k) for k in ('sub','aud','iss','ref','repository','job_workflow_ref')})"
+          set -euo pipefail
+          tag=${GITHUB_REF_NAME}
+          [[ $tag =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]+$ ]] || { echo "::error::$tag is not vYYYY.MM.DD-N"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$tag is not on main"; exit 1; }
+          echo "$tag = ${GITHUB_SHA:0:12}, on main"
       - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a   # v4.3.1
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
@@ -72,7 +84,7 @@ jobs:
             --parameters "{\"commands\":[\"/opt/builders-lab/repo/deploy/scripts/upgrade.sh ${GITHUB_SHA}\"],\"executionTimeout\":[\"1200\"]}" \
             --query Command.CommandId --output text)
           echo "command $cmd"
-          for i in $(seq 1 120); do
+          for _ in $(seq 1 120); do
             status=$(aws ssm get-command-invocation --command-id "$cmd" --instance-id "${{ vars.AWS_INSTANCE_ID }}" \
                      --query Status --output text 2>/dev/null || echo Pending)
             case "$status" in Success|Failed|Cancelled|TimedOut) break ;; esac
@@ -81,3 +93,39 @@ jobs:
           aws ssm get-command-invocation --command-id "$cmd" --instance-id "${{ vars.AWS_INSTANCE_ID }}" \
             --query '[StandardOutputContent,StandardErrorContent]' --output text | tail -40
           [ "$status" = Success ] || { echo "deploy $status"; exit 1; }
+          echo "### Deployed ${GITHUB_REF_NAME} (${GITHUB_SHA:0:12}): healthy" >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    name: Publish the release
+    needs: deploy
+    if: github.event_name == 'push'          # a redeploy or rollback (Run workflow) publishes nothing new
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # create the GitHub release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with: { fetch-depth: 0 }
+      - name: Release notes from the tag and the commits since the last release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=${GITHUB_REF_NAME}
+          # checkout keeps only a lightweight copy of the tag: fetch the annotated one for its message
+          git fetch --force --quiet origin "refs/tags/$tag:refs/tags/$tag"
+          prev=$(git describe --tags --abbrev=0 --match 'v*' "$tag^" 2>/dev/null || true)
+          {
+            git tag -l --format='%(contents)' "$tag" | sed '/-----BEGIN/,$d'
+            echo
+            echo "Deployed to the live server by GitHub Actions after the tests passed."
+            echo
+            echo "## Changes"
+            if [ -n "$prev" ]; then
+              git log --no-merges --format='- %s (%h)' "$prev..$tag"
+              echo
+              echo "**Full diff:** https://github.com/${GITHUB_REPOSITORY}/compare/$prev...$tag"
+            else
+              echo "First tagged release. Earlier work deployed from main; see the commit history."
+            fi
+          } > notes.md
+          gh release create "$tag" --verify-tag --title "$tag" --notes-file notes.md

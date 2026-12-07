@@ -1,5 +1,8 @@
 # Building regulations
 
+[![Test and release](https://github.com/florinmarcus/building_regulations/actions/workflows/ci-deploy.yml/badge.svg?branch=main)](https://github.com/florinmarcus/building_regulations/actions/workflows/ci-deploy.yml)
+[![Live release](https://img.shields.io/github/v/release/florinmarcus/building_regulations?label=live%20release&sort=date)](https://github.com/florinmarcus/building_regulations/releases/latest)
+
 **A live MCP server that grounds AI answers for UK building firms in the actual regulations.**
 
 Small building firms already use AI to answer client emails, plan jobs and check what they must do. A model on its
@@ -54,6 +57,9 @@ Only versions in force from 1 January 2025 are loaded, each with its edition dat
 Live on AWS London since November 2026, in a pilot with a demo firm on mock data. The evaluation baseline on the
 live library is next.
 
+Every push runs the tests. A release tag deploys to the live server and publishes a
+[release](https://github.com/florinmarcus/building_regulations/releases): the record of what went live when (ADR 0028).
+
 ## For engineers
 
 | To... | Read |
@@ -61,3 +67,4 @@ live library is next.
 | See how it works: servers, agents, the regulations library, search and evals | [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md) |
 | Work on it, with or without an AI agent | [AGENTS.md](AGENTS.md) |
 | See why it was built this way | [decisions/](decisions/) |
+| Release, deploy, roll back | [deploy/README.md](deploy/README.md#release-adr-0028) |

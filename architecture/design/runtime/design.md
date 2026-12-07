@@ -143,10 +143,11 @@ flowchart TB
         boundary["permissions boundary<br/>caps every role"]
     end
     admin(["Florin"]) -->|"Session Manager"| ec2
-    gha["GitHub Actions<br/>push to main, SHA-pinned"] -->|"OIDC role, Run Command"| ec2
+    gha["GitHub Actions<br/>release tag v*, SHA-pinned"] -->|"OIDC role, Run Command"| ec2
 ```
 
-Every push to `main` runs the tests, then deploys ([upgrade flow](flows/upgrade.md)). Scripts, keys and the kill
+Every push runs the tests; a release tag on `main` deploys and publishes a GitHub release ([upgrade flow](flows/upgrade.md),
+ADR 0028). Scripts, keys and the kill
 switch: `deploy/README.md` (ADR 0009). Roles, secrets and the build chain: ADR 0025.
 
 ## 7. Flows
@@ -157,7 +158,7 @@ switch: `deploy/README.md` (ADR 0009). Roles, secrets and the build chain: ADR 0
 | [tool-call](flows/tool-call.md) | one request through the Gateway and `run_tool()` |
 | [check-emails](flows/check-emails.md) | new email fetched, filed and turned into checked facts |
 | [search-regulations](flows/search-regulations.md) | a regulations question to cited passages |
-| [upgrade](flows/upgrade.md) | a push to main reaching the server, with rollback |
+| [upgrade](flows/upgrade.md) | a release tag reaching the server, with rollback |
 
 ## 8. Not built yet
 

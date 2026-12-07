@@ -16,7 +16,7 @@ figures belong in the designs, not here.
 | [0006](0006-agents-in-claude-extraction-by-claude.md) | Agents live in Claude; no model on our server | accepted | 0011, 0017, 0019 |
 | [0007](0007-mcp-server-security.md) | Server security: API keys now, OAuth next | accepted | 0015, 0026 |
 | [0008](0008-regulations-corpus-harvesting-and-storage.md) | Corpus harvesting: versions, raw files in S3 | accepted | 0016 |
-| [0009](0009-ec2-server-with-cloudformation-and-scripted-upgrades.md) | One EC2 server, CloudFormation, scripted upgrades | accepted | 0015 |
+| [0009](0009-ec2-server-with-cloudformation-and-scripted-upgrades.md) | One EC2 server, CloudFormation, scripted upgrades | accepted | 0015, 0028 |
 | [0010](0010-parsing-library-first-model-checks.md) | Parsing: library first, model checks, chunk by structure | accepted | 0013, 0018 (proposed) |
 | [0011](0011-package-as-claude-plugin.md) | Package as a Claude plugin | accepted | 0015, 0019 |
 | [0012](0012-language-and-voice.md) | Language and voice: user's language, English to the tools, speak first | accepted | – |
@@ -36,5 +36,6 @@ figures belong in the designs, not here.
 
 | [0026](0026-key-in-connector-link.md) | One secret link per firm: the key in the connector address | accepted, built | – |
 | [0027](0027-planning-upload-body-limit.md) | Bigger request bodies only for planning-harvest's upload route | accepted, built | – |
+| [0028](0028-deploy-on-release-tags.md) | Deploy only on release tags, not on every push to main | accepted, built | – |
 
-Next free number: 0028.
+Next free number: 0029.

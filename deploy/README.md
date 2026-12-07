@@ -12,7 +12,8 @@ Everything to run the MCP server on AWS, repeatably. Decision: ADR 0009. Picture
 | `scripts/env-from-ssm.sh` | Writes the server's settings file from AWS Parameter Store; creates secrets once |
 | `scripts/app-aws-creds.sh` | Gives the app container one-hour, Bedrock-only AWS keys (cron, every 15 minutes; ADR 0025) |
 | `compose.yaml`, `Caddyfile`, `db-init/` | The running stack: Postgres, MCP server, Caddy (HTTPS) |
-| `../.github/workflows/ci-deploy.yml` | Tests every push; deploys main after tests pass |
+| `../.github/workflows/ci-deploy.yml` | Tests every push; deploys a release tag after tests pass, then publishes the GitHub release (ADR 0028) |
+| `scripts/release.sh` | Makes the next release tag `vYYYY.MM.DD-N` on `origin/main` and pushes it (laptop or Claude Code, not the server) |
 
 ## First install (once)
 
@@ -69,13 +70,33 @@ aws iam attach-user-policy --user-name <deploy user> \
    and `https://<Domain>/mcp/<key>/regulations` (regulations library). No header needed. Share a link like a
    password. Claude Code and scripts can use `/mcp` with `Authorization: Bearer <key>` instead. The old
    `/mcp/<path secret>` with a header key still works until parking lot S175.
-8. **Turn on automatic deploys:** in GitHub, Settings, Secrets and variables, Actions, Variables:
+8. **Turn on release deploys:** in GitHub, Settings, Secrets and variables, Actions, Variables:
    `AWS_DEPLOY_ROLE_ARN` (output DeployRoleArn), `AWS_INSTANCE_ID` (output InstanceId), `DEPLOY_ENABLED` = `true`.
 
-**If the GitHub repo is renamed or moved** (for example to `uk-building-regs-mcp`): the deploy role trusts only
-`repo:<GitHubRepo>:ref:refs/heads/main` and the numeric ids. Run a stack update with the new `GitHubRepo` and
-`RepoUrl` (and `GitHubRepoId` if the repo was re-created), then on the server
-`git -C /opt/builders-lab/repo remote set-url origin <new url>`. Until then deploys from GitHub fail.
+## Release (ADR 0028)
+
+Pushes only run the tests. A release tag deploys:
+
+```
+git checkout main && git pull
+deploy/scripts/release.sh "What changes, for whom; schema change yes/no"   # tags origin/main as vYYYY.MM.DD-N
+```
+
+GitHub Actions ("Test and release") then tests the tag, checks it is on `main`, runs `upgrade.sh` on the server
+through the OIDC role, and publishes a GitHub release with the note and the commits since the last tag. The
+[releases page](https://github.com/florinmarcus/building_regulations/releases) is the list of what went live when.
+
+- **Redeploy or roll back:** Actions, "Test and release", Run workflow, "Use workflow from" = the tag. Deploys it
+  again; publishes nothing new. `upgrade.sh` also rolls back by itself when the new version is unhealthy.
+- A ruleset ("Release tags") stops `v*` tags being moved or deleted.
+- A deploy failed? The job log shows the last 40 lines of `upgrade.sh`. The server keeps the previous version.
+
+**If the GitHub repo is renamed or moved:** the deploy role trusts only `repo:<GitHubRepo>:ref:refs/tags/v*` and the
+numeric ids. Run a stack update with the new `GitHubRepo` (and `GitHubRepoId` if the repo was re-created; a rename
+keeps it), then on the server `git -C /opt/builders-lab/repo remote set-url origin <new url>`. Until then deploys
+from GitHub fail. `RepoUrl` is read only when a new server installs itself, and changing it rewrites the server's
+UserData, which stops and starts the server: change it only with a rebuild or at a quiet time (S176). Done for the
+7 Dec 2026 rename (`builders_lab` to `building_regulations`).
 
 ## Current production
 

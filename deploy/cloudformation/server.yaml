@@ -561,12 +561,14 @@ Resources:
             Condition:
               StringEquals:
                 "token.actions.githubusercontent.com:aud": sts.amazonaws.com
-                # Either subject form, main branch only. Both come from GitHubRepo (and the numeric ids):
-                # after a repo rename, update those parameters or this trust stops matching.
+              StringLike:
+                # Either subject form, release tags only (v..., ADR 0028): a push to a branch cannot deploy.
+                # Both come from GitHubRepo (and the numeric ids): after a repo rename, update those parameters
+                # or this trust stops matching.
                 "token.actions.githubusercontent.com:sub":
-                  - !Sub "repo:${GitHubRepo}:ref:refs/heads/main"
+                  - !Sub "repo:${GitHubRepo}:ref:refs/tags/v*"
                   - !Sub
-                    - "repo:${Owner}@${GitHubOwnerId}/${Repo}@${GitHubRepoId}:ref:refs/heads/main"
+                    - "repo:${Owner}@${GitHubOwnerId}/${Repo}@${GitHubRepoId}:ref:refs/tags/v*"
                     - Owner: !Select [0, !Split ["/", !Ref GitHubRepo]]
                       Repo: !Select [1, !Split ["/", !Ref GitHubRepo]]
       Policies:

@@ -8,9 +8,10 @@ thinking; our MCP servers hold firm data, the regulations library, rules and che
 
 ## Branches and deploy
 
-Every push to `main` runs the tests and deploys to the live server (`.github/workflows/ci-deploy.yml`). So work on a
-branch, and merge into `main` only when the work is finished, its tests pass and Florin says yes. Pull before you
-push.
+Every push runs the tests. Only a release tag deploys to the live server (ADR 0028): `deploy/scripts/release.sh
+"<note>"` tags `origin/main` as `vYYYY.MM.DD-N`; GitHub Actions tests it, deploys it and publishes the release. Work on
+a branch, merge into `main` when the work is finished, its tests pass and Florin says yes, and release only when he
+wants it live. Pull before you push.
 
 ## Read first, by task
 

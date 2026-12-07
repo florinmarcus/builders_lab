@@ -3,7 +3,7 @@
 Every corner we cut goes here, so nothing is forgotten after the demo. Use it for code, architecture and security reviews.
 Update it in the same commit as the shortcut. Close an item only when it is done: move it to Closed and say where.
 
-Started 20 Nov 2026. Sorted on 25 Nov 2026 into three groups by when each item must be done: before the firm visits (Sat 28 Nov), before a pilot, later. IDs are never reused; the next free IDs are S176, N24 and Q15. Closed items are at the end.
+Started 20 Nov 2026. Sorted on 25 Nov 2026 into three groups by when each item must be done: before the firm visits (Sat 28 Nov), before a pilot, later. IDs are never reused; the next free IDs are S177, N24 and Q15. Closed items are at the end.
 
 ## Before the firm visits (28 Nov)
 
@@ -55,7 +55,6 @@ Started 20 Nov 2026. Sorted on 25 Nov 2026 into three groups by when each item m
 | S21 | Prompt injection defence is a notice in tool results plus a server instruction; no filtering of email text | `mcp_server/server.py`, instructions v2 | Add tests with poisoned emails in evals (N9) |
 | S23 | Demo host name is `<ip>.sslip.io` unless a domain is given; depends on a free outside service | `server.yaml` | Use our own domain |
 | S31 | Connector path secret was shown in a screenshot in chat (20 Nov 2026); the key was not | Parameter Store | Rotate the path secret (new value, restart, update the connector URL) |
-| S32 | Every push to main deploys (we work straight on main for now) | `ci-deploy.yml` | After the demo: work on branches with pull requests (tests on the PR), deploy only on version tags |
 | S38 | Contract payment terms come only from the seed, not from ingested contract documents | `db_seed.sql` | Add a contract_terms step to save_facts |
 | S47 | Deploy user `builders-claude` holds a long-lived access key with the deploy policy | IAM | Remove the key after setup, or move to SSO / short-lived credentials |
 | S50 | Skill files are not under the version lock yet (tool descriptions are) | `plugin/skills/` | Extend `builders_api.versions` or version the plugin on every skill change |
@@ -98,6 +97,7 @@ Started 20 Nov 2026. Sorted on 25 Nov 2026 into three groups by when each item m
 | S157 | `about_regulations_library` has no example questions and no measured quality ("not measured yet", S151). Its scope and weak-parts lines are kept by hand in `system/rag/library.py` (dated 23 to 25 Nov 2026), and gap reasons are worked out from `sources.yaml` fields, so "paid standard" also covers a few free-but-copyrighted items (IET forms, PAS 2035). Documents planned but not loaded show as "listed but not loaded" without saying which are still being cleaned | `system/rag/library.py` | After the baseline (S151): add recall numbers and tested example questions; a `gap_reason` field in `sources.yaml` where the worked-out reason is wrong |
 | S158 | C1 (memory vs connector, `evals/experiments/C1-memory-vs-connector.md`) ran on all 342 dev questions on 26 Nov 2026, but with an Opus judge (same model as both agents), not checked by a person; helpers answered 15 questions at a time | `evals/closed_book.py` | Florin spot-reads some of the 68 disagreements; a second judge family if Bedrock access allows |
 | S175 | Key links (ADR 0026, 4 Dec 2026): the old shared path `/mcp/<MCP_PATH_SECRET>` with a header key still works so current connectors keep working. A key in a link is as powerful as the key: anyone holding the link has the firm's access | `system/api/builders_api/mcp_server/gateway.py`, Parameter Store | Once every connector uses a key link, unset `MCP_PATH_SECRET`, remove its code and parameter; this also closes S31 |
+| S176 | Stack parameter `RepoUrl` still holds the old `builders_lab` address after the 7 Dec 2026 rename: changing it rewrites the server's UserData, which stops and starts the server. It is read only at first boot, and GitHub redirects the old address. The server's git remote and the deploy trust use the new name | `builders-lab-prod` stack, `deploy/README.md` | Set `RepoUrl` with the next planned server change or rebuild |
 | S159 | In C1 the connector agent answered 3 out-of-scope questions from memory and got 2 badly wrong (planning limits, asbestos UN numbers), against the server rule to say the library does not cover it. Most of its 13 in-scope losses to memory were retrieval misses (the passage exists but was not found), the rest reading errors | `versions/server/regulations.v*.md`, retrieval | Out-of-scope rule sharpened in server text regulations.v3 and the regs-question skill (26 Nov, not yet re-measured); use the missed questions in the baseline and ADR 0016 retrieval work |
 | Q4 | Is a Claude Code scheduled task reliable enough for regular inbox syncs, or do we need Haiku on the server? 24 Nov 2026: still a research preview, tied to one account; pilot fetches live instead (ADR 0017) | ADR 0006 | – |
 | Q6 | Does Florin's employment contract allow this side work, and who owns code he writes outside work? | `requirements/business-plan.md` | – |
@@ -206,6 +206,7 @@ Started 20 Nov 2026. Sorted on 25 Nov 2026 into three groups by when each item m
 
 | # | Item | How it was closed |
 |---|---|---|
+| S32 | ~~Every push to main deploys~~ | Closed 7 Dec 2026 (ADR 0028): pushes only test; a release tag `vYYYY.MM.DD-N` on main deploys and publishes a GitHub release (`deploy/scripts/release.sh`) |
 | S72 | ~~The app container carries the database owner's URL (`MIGRATE_DATABASE_URL`)~~ | Closed 1 Dec 2026 (ADR 0025): migrations and the seed run in the one-off `migrate` service in `deploy/compose.yaml`; the app has only `builders_app` |
 | S100 | ~~No tool says what the regulations library holds or lacks~~ Done 25 Nov 2026: `about_regulations_library` on the regulations server (version loaded, contents by type and topic, gaps and why, weak parts); the built file comes from `corpus/sources.yaml` (`python -m system.rag.library`) and a test fails when it is stale | Rest is S157 |
 | N1 | ~~Mock email and PDF generator~~ Done 20 Nov 2026: `system/data/mock/generate.py` | See the item |
