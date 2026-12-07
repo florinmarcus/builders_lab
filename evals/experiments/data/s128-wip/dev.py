@@ -3,7 +3,7 @@ list trees that differ from corpus/parsed. --write also writes changed trees (an
 import sys, json, pickle, glob, hashlib, argparse, importlib
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
-sys.path.insert(0, '/home/user/builders_lab')
+sys.path.insert(0, '/home/user/building_regulations')
 import yaml
 from system.rag.corpus import CORPUS_DIR, parser_for
 from system.rag.fixes import load_fixes

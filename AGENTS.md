@@ -1,4 +1,8 @@
-# builders_lab
+# builders_lab (repo: building_regulations)
+
+Names: the GitHub repo is `florinmarcus/building_regulations` (renamed from `builders_lab`, 7 Dec 2026). The project,
+the AWS stack (`builders-lab-prod`), server paths (`/opt/builders-lab`) and the Python package (`builders_api`) keep
+the old name: renaming them means rebuilding the server.
 
 An AI assistant for UK building firms, first for Romanian-run firms. Claude, on the user's own plan, does the
 thinking; our MCP servers hold firm data, the regulations library, rules and checks. A demo with mock data is live.

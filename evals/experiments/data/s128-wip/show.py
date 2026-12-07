@@ -1,6 +1,6 @@
 """show.py SOURCE VERSION_SUBSTR PAGE [raw]: tree content of a PDF page as semcheck sees it."""
 import json,sys
-sys.path.insert(0,'/home/user/builders_lab')
+sys.path.insert(0,'/home/user/building_regulations')
 from system.rag import semcheck as S
 from system.rag import coverage as C
 sid,vsub,page=sys.argv[1],sys.argv[2],int(sys.argv[3])

@@ -1,8 +1,8 @@
 import sys,json,pickle,glob
-sys.path.insert(0,'/home/user/builders_lab')
+sys.path.insert(0,'/home/user/building_regulations')
 C='/tmp/claude-0/-home-user-builders-lab/279fdd82-bd2a-51a0-938e-fb1a2ec03a4d/scratchpad/s128/cache'
 def load(sid, vsub, mod='parse_pdf'):
-    for p in glob.glob(f'/home/user/builders_lab/corpus/versions/{sid}/*.json'):
+    for p in glob.glob(f'/home/user/building_regulations/corpus/versions/{sid}/*.json'):
         r=json.load(open(p))
         if vsub in r['version_id'] and r['valid_to'] is None and r['media_type']=='application/pdf':
             return r, pickle.load(open(f"{C}/{mod}-{r['sha256'][:20]}.pkl",'rb'))

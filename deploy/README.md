@@ -218,7 +218,8 @@ Parameter Store and run `upgrade.sh`.
 
 ## Upgrade
 
-- **Normal:** push to main. GitHub runs the tests, then `upgrade.sh <commit>` on the server.
+- **Normal:** a release tag on main (see "Release" above). GitHub runs the tests, then `upgrade.sh <commit>` on the
+  server. A push to main alone deploys nothing.
 - **By hand:** `sudo /opt/builders-lab/repo/deploy/scripts/upgrade.sh <commit, tag or branch>`
 
 If the new version is not healthy after about a minute, `upgrade.sh` restores the database from the backup it just took (only if a migration ran), goes back to the previous version and fails loudly.
@@ -294,7 +295,7 @@ restores the keys.
 | `upgrade.sh` first start, broken upgrade with rollback and database restore | Yes, locally |
 | `cloudformation/server.yaml` | Yes, in AWS (third attempt; two permission fixes) |
 | `install.sh`, `env-from-ssm.sh` | Yes, on the real server (one bug fixed: log lines mixed into secrets) |
-| `ci-deploy.yml` | Test job yes; deploy job switched on 20 Nov 2026 (repository variables set) |
+| `ci-deploy.yml` | Test job yes; deploy job switched on 20 Nov 2026 (repository variables set); deploy on release tags only since 7 Dec 2026, first release `v2026.12.07-1` (ADR 0028) |
 | ADR 0025 changes (1 Dec 2026) | Locally in Docker: image built from the hashed lock file; `migrate` service runs migrations and seed; the app has no owner password, is healthy, and its user cannot drop tables; boto3 in the app reads the keys file (`credential_process`, refreshable). Also `cfn-lint`, `shellcheck`, tests. Not yet tried in AWS: the boundary and deploy policy, `app-aws-creds.sh` against STS, phase 2 (hop limit 1) |
 
 ## planning-harvest behind this Caddy (ADR 0024)

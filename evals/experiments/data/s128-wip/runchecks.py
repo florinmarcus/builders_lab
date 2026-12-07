@@ -2,7 +2,7 @@
 import sys, subprocess, json
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-REPO = Path('/home/user/builders_lab')
+REPO = Path('/home/user/building_regulations')
 PROMPT = """You are doing model checks for a regulations corpus. Work in the repo at `{repo}`. Do not change any file except the one answers file named below.
 
 For EACH packet below, separately and in order:

@@ -27,6 +27,10 @@ last commit and waits for planning-harvest to get its own keys (S168). After the
   [release](https://github.com/florinmarcus/building_regulations/releases). The AWS deploy role now trusts only `v*`
   tags. First release `v2026.12.07-1` on 7 Dec 2026: tests, deploy and release all passed in 2m 49s; the server runs
   it and both MCP servers answered after. Tags are made on the Releases page (cloud sessions cannot push tags).
+- **Docs in step (7 Dec 2026):** deployment diagram (runtime design 6), upgrade flow, ADR 0028, `deploy/README.md`
+  and `deploy/rds/README.md` show the tag pipeline and the new repo name; the live stack template matches
+  `deploy/cloudformation/server.yaml`. Names that keep `builders-lab` (stack, server paths, package) are listed in
+  AGENTS.md.
 
 ## Live
 

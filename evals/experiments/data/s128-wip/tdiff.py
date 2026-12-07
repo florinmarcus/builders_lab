@@ -1,6 +1,6 @@
 import json,glob,sys
 from pathlib import Path
-B='/home/user/builders_lab/corpus/parsed'
+B='/home/user/building_regulations/corpus/parsed'
 for f in sorted(glob.glob(B+'/_dev/*/*.json')):
     rel=f[len(B)+6:]
     new=json.load(open(f)); old=json.load(open(B+'/'+rel))

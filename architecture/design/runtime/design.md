@@ -143,7 +143,11 @@ flowchart TB
         boundary["permissions boundary<br/>caps every role"]
     end
     admin(["Florin"]) -->|"Session Manager"| ec2
-    gha["GitHub Actions<br/>release tag v*, SHA-pinned"] -->|"OIDC role, Run Command"| ec2
+    admin -->|"Releases page:<br/>tag vYYYY.MM.DD-N"| repo["GitHub<br/>florinmarcus/building_regulations"]
+    repo -->|"tag on main"| gha["GitHub Actions 'Test and release'<br/>tests, SHA-pinned actions"]
+    gha -->|"OIDC role (trusts v* tags only),<br/>Run Command: upgrade.sh"| ec2
+    ec2 -->|"git fetch (public repo)"| repo
+    gha -->|"after a healthy deploy"| rel(["GitHub release:<br/>note + commits"])
 ```
 
 Every push runs the tests; a release tag on `main` deploys and publishes a GitHub release ([upgrade flow](flows/upgrade.md),

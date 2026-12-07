@@ -15,11 +15,12 @@ anyway, so the trust rule had to change.
 ```mermaid
 flowchart TD
     push(["push to any branch"]) --> t["Tests"]
-    tag(["release.sh 'note'<br/>tag vYYYY.MM.DD-N on main"]) --> t2["Tests"]
+    tag(["tag vYYYY.MM.DD-N on main<br/>Releases page or release.sh"]) --> t2["Tests"]
     t2 --> c{"tag name ok<br/>and on main?"}
     c -->|"yes"| d["Deploy: OIDC role,<br/>upgrade.sh on the server"]
     c -->|"no"| x(["stop"])
-    d --> r["GitHub release<br/>note + commits since the last tag"]
+    d -->|"healthy"| r["GitHub release<br/>note + commits since the last tag"]
+    d -->|"failed"| f(["release marked '(not deployed)';<br/>server keeps the old version"])
     old(["Run workflow on an older tag"]) --> d
 ```
 

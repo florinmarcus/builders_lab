@@ -1,6 +1,6 @@
 #!/bin/bash
 # saveall.sh SRC...: gather valid answer lines and save
-cd /home/user/builders_lab
+cd /home/user/building_regulations
 for s in "$@"; do
 python - "$s" <<'PY'
 import json,sys,glob
