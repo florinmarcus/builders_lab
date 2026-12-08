@@ -61,6 +61,11 @@
 			fail_duration 10s
 		}
 	}
+	# Public pages (explainers for builders), plain files from deploy/site/, read-only. Nothing secret here.
+	handle_path /site/* {
+		root * /srv/site
+		file_server
+	}
 	handle {
 		request_body {
 			max_size 256KB
