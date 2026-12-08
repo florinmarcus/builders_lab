@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sounds right. Priced wrong. Why plain AI feels shallow, and what the regulations connector changes</title>
+<meta name="description" content="Real tests, 8 December 2026: the same building questions to Claude, from memory and with our regulations connector.">
+<meta property="og:title" content="Sounds right. Priced wrong.">
+<meta property="og:description" content="Why plain AI feels shallow on the subject you know best, and what the regulations connector changes. Three real tests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5f2ea;
+    --paper-2: #ece7db;
+    --ink: #1c2230;
+    --muted: #5b6272;
+    --rule: #d6cfbf;
+    --blue: #234a7d;
+    --blue-soft: #e3e9f2;
+    --red: #b8321b;
+    --red-soft: #f6e1db;
+    --green: #2c6a3e;
+    --green-soft: #e0ecdf;
+    --display: "Fraunces", Georgia, serif;
+    --body: "Source Serif 4", Georgia, serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 1.08rem/1.6 var(--body);
+    background-image:
+      linear-gradient(var(--paper-2) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-2) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 0 20px 80px; }
+  .sheet { background: var(--paper); }
+  a { color: var(--blue); text-underline-offset: 3px; }
+  .label { font: 500 .72rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+  /* Hero */
+  header.hero { padding: 56px 0 28px; border-bottom: 2px solid var(--ink); }
+  .hero h1 {
+    font: 800 clamp(2.6rem, 9vw, 4.6rem)/0.98 var(--display);
+    letter-spacing: -0.02em; margin: 14px 0 18px;
+  }
+  .hero h1 .wrong { color: var(--red); position: relative; white-space: nowrap; }
+  .hero h1 .wrong::after {
+    content: ""; position: absolute; left: -2%; right: -2%; bottom: .08em; height: .12em;
+    background: var(--red); transform: rotate(-1.5deg); border-radius: 3px; opacity: .85;
+  }
+  .lede { font-size: 1.22rem; line-height: 1.5; max-width: 34em; margin: 0; }
+
+  /* The price line: the one bold moment */
+  .priceline {
+    margin: 30px 0 6px; border: 2px solid var(--ink); background: #fffdf8;
+    display: grid; grid-template-columns: 1fr; font-family: var(--mono); font-size: .92rem;
+  }
+  .priceline .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 12px 16px; border-top: 1px dashed var(--rule); align-items: baseline; }
+  .priceline .row:first-child { border-top: 0; background: var(--paper-2); }
+  .priceline .spec { font-weight: 500; }
+  .priceline .struck { color: var(--red); text-decoration: line-through; text-decoration-thickness: 2px; }
+  .priceline .ok { color: var(--green); font-weight: 500; }
+  .priceline .note { font-family: var(--body); font-size: .95rem; color: var(--muted); grid-column: 1 / -1; }
+  .caption { font-size: .9rem; color: var(--muted); margin: 8px 0 0; }
+
+  section { padding: 44px 0 8px; }
+  h2 { font: 700 clamp(1.6rem, 5vw, 2.15rem)/1.12 var(--display); letter-spacing: -0.01em; margin: 6px 0 14px; }
+  h3 { font: 600 1.18rem/1.3 var(--display); margin: 26px 0 8px; }
+  p { margin: 0 0 14px; }
+
+  /* Three problems */
+  .three { display: grid; gap: 14px; margin: 18px 0 6px; }
+  .three div { border-left: 4px solid var(--red); padding: 4px 0 4px 14px; }
+  .three b { display: block; font-family: var(--display); font-size: 1.12rem; }
+
+  /* Flow diagrams */
+  .lanes { display: grid; gap: 18px; margin: 20px 0; }
+  .lane { border: 1.5px solid var(--ink); background: #fffdf8; padding: 16px; }
+  .lane .label { margin-bottom: 10px; display: block; }
+  .flow { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .box { border: 1.5px solid var(--ink); padding: 9px 12px; background: var(--paper); font-size: .98rem; }
+  .box.blue { background: var(--blue-soft); border-color: var(--blue); }
+  .box.green { background: var(--green-soft); border-color: var(--green); }
+  .box.red { background: var(--red-soft); border-color: var(--red); }
+  .arrow { text-align: center; font: 500 .8rem/1 var(--mono); color: var(--muted); padding: 6px 0; }
+  .arrow::before { content: "↓"; display: block; font-size: 1.1rem; color: var(--ink); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .split .arrow { padding-top: 2px; }
+
+  .aside { background: var(--blue-soft); border: 1.5px solid var(--blue); padding: 14px 16px; margin: 18px 0; }
+  .aside .label { color: var(--blue); }
+  .aside p:last-child { margin-bottom: 0; }
+
+  /* Test cards */
+  .test { border-top: 2px solid var(--ink); }
+  .q { font-family: var(--display); font-style: italic; font-size: 1.12rem; border-left: 4px solid var(--blue); padding: 6px 0 6px 14px; margin: 14px 0 20px; }
+  .compare { display: grid; gap: 14px; margin: 10px 0 16px; }
+  .card { border: 1.5px solid var(--ink); background: #fffdf8; padding: 14px 16px; }
+  .card.mem { border-color: var(--red); }
+  .card.con { border-color: var(--green); }
+  .card .label { display: block; margin-bottom: 8px; }
+  .card.mem .label { color: var(--red); }
+  .card.con .label { color: var(--green); }
+  blockquote { margin: 8px 0; padding: 0 0 0 12px; border-left: 2px solid var(--rule); font-size: .98rem; }
+  blockquote cite { display: block; font: 400 .74rem/1.4 var(--mono); color: var(--muted); font-style: normal; margin-top: 3px; }
+  .verdict { border: 1.5px dashed var(--ink); padding: 12px 16px; background: var(--paper); }
+  .verdict b { font-family: var(--display); }
+  mark { background: var(--red-soft); color: var(--red); padding: 0 .15em; font-weight: 600; }
+  mark.g { background: var(--green-soft); color: var(--green); }
+
+  table.nums { width: 100%; border-collapse: collapse; font-size: .95rem; margin: 10px 0 16px; background: #fffdf8; }
+  table.nums th, table.nums td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top; }
+  table.nums th { font: 500 .72rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--paper-2); }
+  table.nums td.diff { color: var(--red); font-weight: 600; }
+
+  ul.plain { padding-left: 1.1em; margin: 8px 0 14px; }
+  ul.plain li { margin-bottom: 6px; }
+  .changes { display: grid; gap: 12px; margin-top: 14px; }
+  .changes div { border: 1.5px solid var(--green); background: #fffdf8; padding: 12px 14px; }
+  .changes b { font-family: var(--display); display: block; }
+
+  footer { margin-top: 48px; padding-top: 18px; border-top: 2px solid var(--ink); font-size: .92rem; color: var(--muted); }
+
+  @media (min-width: 720px) {
+    .three { grid-template-columns: repeat(3, 1fr); }
+    .lanes { grid-template-columns: 1fr 1fr; }
+    .compare { grid-template-columns: 1fr 1fr; }
+    .changes { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    body { font-size: 1.02rem; }
+    .split { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="sheet">
+  <header class="hero">
+    <span class="label">Building regulations connector · real tests, 8 December 2026</span>
+    <h1>Sounds right. <span class="wrong">Priced wrong.</span></h1>
+    <p class="lede">Plain AI sounds expert on subjects you don't know, and shallow on the one you know best. That isn't your imagination. Here is why, shown with real answers, and what our regulations connector changes.</p>
+
+    <div class="priceline" role="table" aria-label="Doors to the escape stair, six-storey office">
+      <div class="row" role="row"><span class="label">Doors onto the escape stair · six-storey office · over 18&nbsp;m</span><span></span></div>
+      <div class="row" role="row"><span>Claude from memory, asked twice</span><span class="spec struck">FD60S</span></div>
+      <div class="row" role="row"><span>Claude with the connector, asked twice</span><span class="spec ok">FD30S</span></div>
+      <div class="row" role="row"><span>Approved Document B, Table C1, item 2(b)</span><span class="spec ok">E&nbsp;30&nbsp;Sa / FD&nbsp;30&nbsp;S</span>
+        <span class="note">Every stair door, on every floor, priced one grade too high. The memory answer read the wrong row of the table.</span></div>
+    </div>
+    <p class="caption">Full answers and the official text are in <a href="#test-1">Test 1</a>.</p>
+  </header>
+
+  <section>
+    <span class="label">The problem</span>
+    <h2>AI answers from memory. It doesn't open the book.</h2>
+    <p>A model like Claude learned from a huge amount of text: guidance, forums, old editions, other countries. Ask it a question and it writes the answer that sounds most likely. It doesn't look anything up.</p>
+    <div class="three">
+      <div><b>It blends sources.</b>The right rule and a nearby rule can come out as one confident sentence.</div>
+      <div><b>Ask twice, get two answers.</b>Numbers and details can change between askings.</div>
+      <div><b>It can't show you the page.</b>So you can't check it in seconds. You have to know already.</div>
+    </div>
+    <p>On a subject you don't know, it all sounds expert. On yours, you see the cracks. Our tests show that exactly.</p>
+  </section>
+
+  <section>
+    <span class="label">The fix</span>
+    <h2>The connector gives Claude the book, and rules for using it.</h2>
+    <p>The connector plugs into Claude. Behind it is a library of official documents for England: 188 documents, cut into 58,059 passages. They include the Building Regulations, all the Approved Documents, the Construction Act and the Scheme for Construction Contracts, HSE guidance and HMRC guidance on CIS and VAT. Only versions in force from 1 January 2025 are held, each with its edition date.</p>
+
+    <div class="lanes">
+      <div class="lane">
+        <span class="label">Without the connector</span>
+        <div class="flow">
+          <div class="box">Your question</div>
+          <div class="arrow"></div>
+          <div class="box">Claude's memory<br><small>everything it read in training, mixed</small></div>
+          <div class="arrow"></div>
+          <div class="box red">A fluent answer<br><small>no page to check · may change next time</small></div>
+        </div>
+      </div>
+      <div class="lane">
+        <span class="label">With the connector</span>
+        <div class="flow">
+          <div class="box">Your question</div>
+          <div class="arrow"></div>
+          <div class="box blue">Search the library by meaning<br><small>official text, England, current editions</small></div>
+          <div class="arrow">found?</div>
+          <div class="split">
+            <div class="box green"><b>Yes:</b> answer only from those passages, with the quote, the edition date and a link to the page</div>
+            <div class="box"><b>No:</b> "not in our library". Then what to check and who to ask. No guessing.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="aside">
+      <span class="label">What "semantic search" means, in plain words</span>
+      <p>It searches by meaning, not by exact words. Your words don't have to match the document's. Ask about "the door between the garage and the house", and it finds Approved Document B's passage titled "Separation between garage and dwellinghouse".</p>
+      <p>The search finds the right pages. Claude then reads them and writes the answer, but it has to stay inside what the pages say.</p>
+    </div>
+  </section>
+
+  <section class="test" id="test-1">
+    <span class="label">Test 1 · estimating</span>
+    <h2>Pricing the doors onto the escape stair</h2>
+    <p class="q">"We are pricing an office fit-out on floors 2 to 5 of a six-storey office building in London. What fire resistance do the new partitions and doors next to the escape stair need, so we price the right products?"</p>
+    <div class="compare">
+      <div class="card mem">
+        <span class="label">Claude from memory · two runs</span>
+        <blockquote>"A six-storey office with typical floor heights is often just over 18m … Over 18m, up to 30m · None · 90 min · <mark>45 min needed, so price FD60S</mark>"<cite>run 1, table row</cite></blockquote>
+        <blockquote>"Door rule. A door in a stair enclosure or compartment wall needs <mark>half the wall's rating</mark>, with a minimum of 30 minutes." · Doors to the protected stair, over 18 m: <mark>FD60S</mark><cite>run 2</cite></blockquote>
+      </div>
+      <div class="card con">
+        <span class="label">Claude with the connector · two runs</span>
+        <blockquote>"Doors: <mark class="g">30 minutes with smoke seal</mark> … Doors forming part of a protected stairway enclosure need E30 Sa (European classification), or FD30S …"<cite>run 1, source: Approved Document B, Table C1, with page link</cite></blockquote>
+        <blockquote>"The doors need E 30 Sa (FD 30 S under the old BS 476 labelling) … <mark class="g">A rating of 60 minutes isn't needed for the door.</mark>"<cite>run 2, same source</cite></blockquote>
+      </div>
+    </div>
+    <div class="verdict">
+      <b>What the official text says.</b> Approved Document B, Table C1, item 2(b): a door in a compartment wall "enclosing a protected shaft forming a stairway … in a building used for flats, other residential, assembly and recreation, or <b>office</b> purposes" needs <b>E 30 Sa</b>, or <b>FD 30 S</b> under BS 476-22. The "half the wall's rating" rule is the next row, item 2(c), for stairs <em>not</em> described in 2(b). <a href="https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf#page=164">Read Table C1 (page 164)</a>.
+    </div>
+    <p style="margin-top:14px">From memory, Claude knew a real rule and used it on the wrong building. It did that in both runs. An estimator who trusts it prices every stair door one grade too high. A fire engineer would catch it. A tired estimator at 11 pm might not.</p>
+    <p>The connector was careful about walls too. It gave 60 minutes as a provisional figure, said it couldn't find the specific wall row, and told the estimator to state that assumption in the quote.</p>
+  </section>
+
+  <section class="test" id="test-2">
+    <span class="label">Test 2 · ask twice</span>
+    <h2>Same question, different numbers</h2>
+    <p class="q">"I'm fitting a new 9.5kW electric shower in a house in England. The cable run from the consumer unit is about 20 metres. What cable size and breaker do I need?"</p>
+    <p>Cable sizes come from BS 7671, the Wiring Regulations. That is a paid British Standard, so our library holds only a link to it. From memory, Claude answered anyway. We asked twice:</p>
+    <table class="nums">
+      <tr><th>Detail</th><th>From memory, run 1</th><th>From memory, run 2</th></tr>
+      <tr><td>10 mm² cable, clipped direct</td><td class="diff">"about 64 A"</td><td class="diff">"about 57A"</td></tr>
+      <tr><td>Pull-cord isolator to fit</td><td class="diff">"45 A double-pole"</td><td class="diff">"80A-rated double-pole"</td></tr>
+    </table>
+    <p>You don't need to be an electrician to see the problem. The figures moved between askings, and neither run could show the table it was quoting.</p>
+    <div class="card con">
+      <span class="label">Claude with the connector · both runs</span>
+      <blockquote>"Our regulations library does not cover cable and breaker sizing yet … <mark class="g">I won't give you figures from memory</mark>, because a wrong cable size on a 40A+ shower circuit is a fire risk."<cite>run 1</cite></blockquote>
+      <p style="margin:10px 0 0">Then it gave what the library does hold. A new circuit is notifiable work (Approved Document P, paragraph 2.5). Sockets should be at least 3 m from a bath or shower tray (Diagram 2). Both came with page links, and it said to check sizing with BS 7671 and the shower maker's manual.</p>
+    </div>
+  </section>
+
+  <section class="test" id="test-3">
+    <span class="label">Test 3 · replying to an email about money</span>
+    <h2>A firm reply you can back up line by line</h2>
+    <p class="q">"The main contractor emailed us: 'We will pay your application for £48,000 when the client pays us, and we are holding back 10% for snagging.' Our subcontract does not mention pay-when-paid. Draft a short, firm reply and tell me what rules back it up."</p>
+    <p>To be fair: from memory, Claude got the law right in both runs. Pay-when-paid is ineffective under section 113 of the Construction Act, and a deduction needs a valid pay-less notice. Payment law is widely written about.</p>
+    <p>The connector's drafts were different in two ways that matter when money is at stake:</p>
+    <ul class="plain">
+      <li><b>Every point had a link</b> to the section on legislation.gov.uk: section 113, section 111, and Scheme paragraphs 8, 9, 10 and 11. You can paste those into the reply.</li>
+      <li><b>It said where it stopped:</b>
+        <blockquote>"Retention: The library has nothing on whether a retention is allowed without a contract term. <mark class="g">I won't guess.</mark> Check your subcontract."<cite>run 2</cite></blockquote>
+        <blockquote>"I've cited s.112 and the notified-sum point in the draft from the statute's structure, not from retrieved text. Check them before you send."<cite>run 1</cite></blockquote>
+      </li>
+    </ul>
+    <p>JCT and NEC subcontract wording is not in the library, because it is paid. So the connector points you to your own subcontract instead of making up a clause.</p>
+  </section>
+
+  <section>
+    <span class="label">Fair to say</span>
+    <h2>Plain AI is often right</h2>
+    <p>We also asked three common questions from memory: is a landlord's "no asbestos" register enough before a strip-out, can a loft use an escape window instead of a protected stair, and what are the Scheme's payment deadlines. Claude got all three right. That's why plain AI sounds so good.</p>
+    <p>The gap opens on detail: which row of a table, which number, which edition, which document. That is exactly where an expert notices, and where a mistake costs money.</p>
+  </section>
+
+  <section>
+    <span class="label">What changes for you</span>
+    <h2>Checkable in seconds, the same every time</h2>
+    <div class="changes">
+      <div><b>A page you can open.</b>Every point comes with the document, the section, the edition date and a link.</div>
+      <div><b>The same answer when you ask again.</b>In our tests, every repeated run gave the same facts.</div>
+      <div><b>"Not in our library" instead of a guess.</b>It names what to check and who to ask: building control, an engineer, your contract.</div>
+      <div><b>Current editions, England only.</b>It answers from the text in force, and says which edition.</div>
+    </div>
+  </section>
+
+  <section>
+    <span class="label">Limits</span>
+    <h2>What it does not do</h2>
+    <ul class="plain">
+      <li>It never says "compliant" or "safe". It says what the rules say and what you must check. Building control, a fire engineer or a solicitor still decide.</li>
+      <li>British Standards, PAS, NHBC, JCT and NEC are paid. The library lists them with links only.</li>
+      <li>England only. Wales and Scotland have their own rules.</li>
+      <li>A project's own fire strategy can set higher ratings than the Approved Document. It always wins.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="label">How we tested</span>
+    <h2>Real runs, nothing edited</h2>
+    <ul class="plain">
+      <li>8 December 2026. Claude Sonnet 5.5, run from Claude Code with no project files and no web search.</li>
+      <li>Each question was asked twice from memory, then twice with only the regulations connector switched on.</li>
+      <li>Quotes on this page are copied from those runs. The official text was checked in the library and is linked.</li>
+      <li>Every transcript and the script to run it again are public: <a href="https://github.com/florinmarcus/building_regulations/tree/main/presentation/connector-demo">presentation/connector-demo on GitHub</a>.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Building regulations connector, an MCP server for Claude. <a href="https://github.com/florinmarcus/building_regulations">Project on GitHub</a>.
+  </footer>
+  </div>
+</main>
+</body>
+</html>

@@ -12,6 +12,7 @@ Everything to run the MCP server on AWS, repeatably. Decision: ADR 0009. Picture
 | `scripts/env-from-ssm.sh` | Writes the server's settings file from AWS Parameter Store; creates secrets once |
 | `scripts/app-aws-creds.sh` | Gives the app container one-hour, Bedrock-only AWS keys (cron, every 15 minutes; ADR 0025) |
 | `compose.yaml`, `Caddyfile`, `db-init/` | The running stack: Postgres, MCP server, Caddy (HTTPS) |
+| `site/` | Public explainer pages, served read-only by Caddy at `/site/` (e.g. `/site/connector/`). Plain files, nothing secret; live after a release |
 | `../.github/workflows/ci-deploy.yml` | Tests every push; deploys a release tag after tests pass, then publishes the GitHub release (ADR 0028) |
 | `scripts/release.sh` | Makes the next release tag `vYYYY.MM.DD-N` on `origin/main` and pushes it (laptop or Claude Code, not the server) |
 
