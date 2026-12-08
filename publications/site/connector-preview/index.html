@@ -41,7 +41,7 @@ h1 em { font-style: normal; color: var(--amber); }
 .sub { font-size: clamp(18px, 4.6vw, 22px); line-height: 1.4; color: var(--slate); margin: 14px 0 0; max-width: 34ch; text-wrap: balance; }
 
 /* hero: phone + numbers */
-.hero { display: grid; gap: 34px; margin-top: 30px; padding-bottom: 44px; align-items: center; }
+.hero { display: grid; gap: 34px; margin-top: 8px; padding-bottom: 36px; align-items: center; }
 .phone { width: min(330px, 100%); margin: 0 auto; border-radius: 44px; background: #12161F; padding: 9px;
          box-shadow: 0 24px 50px rgba(31,42,68,.24), 0 4px 10px rgba(31,42,68,.18); }
 .screen { border-radius: 36px; background: #fff; overflow: hidden; }
@@ -68,6 +68,15 @@ h1 em { font-style: normal; color: var(--amber); }
 .num b { display: block; font-size: clamp(44px, 11vw, 60px); line-height: 1; font-weight: 800; color: var(--amber); letter-spacing: -.03em; }
 .num span { display: block; font-size: 17px; font-weight: 500; margin-top: 4px; }
 
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; max-width: 520px; }
+.quick div { border-radius: 14px; padding: 12px 14px; }
+.quick small { display: block; font-size: 12.5px; font-weight: 700; }
+.quick b { display: block; font-size: 26px; line-height: 1.15; margin-top: 4px; font-weight: 800; }
+.qb { background: var(--red-soft); color: var(--red); } .qb s { text-decoration-thickness: 3px; }
+.quick span { display: block; font-size: 13.5px; font-weight: 600; color: var(--slate); }
+.qg { background: var(--green-soft); color: var(--green); }
+.qcap { margin: 8px 0 0; font-size: 14.5px; color: var(--slate); }
+.stats { padding: 0 0 46px; }
 /* sections */
 .band { padding: 56px 0; }
 .band.white { background: #fff; }
@@ -180,7 +189,9 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
 .endband .brand { color: #fff; }
 
 @media (min-width: 820px) {
-  .hero { grid-template-columns: 360px 1fr; gap: 56px; }
+  .hero { grid-template-columns: minmax(0,1fr) 340px; gap: 56px; }
+  .stats .nums { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 28px; }
+  h1 { max-width: 13ch; }
   .flowwrap { grid-template-columns: 460px 1fr; gap: 44px; }
   .vs { grid-template-columns: 1fr 1fr; }
   .cases { grid-template-columns: 1fr 1fr; }
@@ -198,10 +209,17 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
     <span class="pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Works inside Claude</span>
   </div>
 
-  <h1>AI answers from memory. <em>Ours checks first.</em></h1>
-  <p class="sub">Our knowledge base holds the official building regulations, guidance and contract law for England. Claude searches it before it answers, and shows you the page.</p>
 
   <div class="hero">
+    <div class="copy">
+      <h1>AI answers from memory. <em>Ours checks first.</em></h1>
+      <p class="sub">Our knowledge base holds the official building regulations, guidance and contract law for England. Claude searches it before it answers, and shows you the page.</p>
+      <div class="quick">
+        <div class="qb"><small>Plain AI, from memory</small><b><s>60 min</s> ✗</b><span>fire door</span></div>
+        <div class="qg"><small>With our knowledge base</small><b>30 min ✓</b><span>fire door</span></div>
+      </div>
+      <p class="qcap">Same question, six-storey office stair. <a href="#case-1">See case 1 ›</a></p>
+    </div>
     <div class="phone" aria-label="Claude answering with the connector">
       <div class="screen">
         <div class="notch"><i></i></div>
@@ -217,7 +235,8 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
         <div class="home"></div>
       </div>
     </div>
-    <div>
+  </div>
+  <div class="stats">
       <span class="callout">The page, every time</span>
       <div class="nums">
         <div class="num"><b>188</b><span>official documents for England, current editions</span></div>
@@ -225,7 +244,7 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
         <div class="num"><b>2 of 2</b><span>times it gave the right stair door with the knowledge base. From memory: 0 of 2.</span></div>
       </div>
     </div>
-  </div>
+
 </div>
 
 <section class="band white">
@@ -300,7 +319,7 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="case-1">
   <div class="wrap">
     <span class="eyebrow">Case 1 · pricing a fit-out</span>
     <h2>Six-storey office. Which fire doors onto the escape stair?</h2>

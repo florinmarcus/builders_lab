@@ -64,6 +64,8 @@
 	# Public pages (explainers for clients), plain files from publications/site/ (ADR 0029), read-only. Nothing secret here.
 	handle_path /site/* {
 		root * /srv/site
+		# browsers check for a newer copy each time (pages change while they are reviewed)
+		header Cache-Control "no-cache"
 		file_server
 	}
 	handle {
