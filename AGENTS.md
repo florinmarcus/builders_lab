@@ -38,6 +38,7 @@ wants it live. Pull before you push.
 | Business plan, prices, pilot | `requirements/business-plan.md`, `decisions/0014-pilot-business-model.md` |
 | Language, Romanian terms, spoken answers | `decisions/0012-language-and-voice.md`, `research/domain/glossary.md` (then `python -m builders_api.terminology --build`) |
 | Docs layout | `decisions/0020-*.md` |
+| Writing a page for clients or marketing | `publications/README.md`, `decisions/0029-*.md` |
 | Making a decision | `decisions/` (add an ADR) |
 
 ## Commands
@@ -81,7 +82,7 @@ No local Postgres? Any throwaway Postgres 16 works; CI starts one.
    consequences). Check the next free number first.
 7. **Plain English.** Short sentences, common words, no marketing language.
    **Replies to Florin: caveman style** (his ask, 4 Dec 2026, every session). Tiny words. No filler, no politeness. Facts, numbers, asks first. Example: "Fix done. Tests pass. Not live. Need: your yes to release." Code, commits and docs stay plain English. Never drop a fact, risk or ask to be short.
-8. **Documents stay outside the system.** `research/`, `requirements/`, `presentation/`, `architecture/` are
+8. **Documents stay outside the system.** `research/`, `requirements/`, `presentation/`, `publications/`, `architecture/` are
    documents. `system/` is code only.
 9. **Not related to LSEG.** Nothing from Florin's employer goes here.
 
@@ -98,6 +99,7 @@ AGENTS.md       this file (CLAUDE.md imports it)
 research/       domain, pain points, market, costs, sources
 requirements/   status.md, prototype.md, parking-lot.md, business plan
 presentation/   the deck and its notes
+publications/  public pages for clients (served at /site/) and the evidence behind them
 decisions/      ADRs
 architecture/   ARCHITECTURE.md and design/ (runtime, data, ingest, eval)
 corpus/         regulations corpus records (raw files in S3, not git)

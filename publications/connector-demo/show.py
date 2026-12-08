@@ -1,6 +1,6 @@
 """Print a saved run: the tool calls Claude made and its final answer, with model and date.
 
-Usage: python presentation/connector-demo/show.py presentation/connector-demo/runs/<file>.jsonl
+Usage: python publications/connector-demo/show.py publications/connector-demo/runs/<file>.jsonl
 """
 import json
 import sys

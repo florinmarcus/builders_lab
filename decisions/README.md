@@ -38,4 +38,6 @@ figures belong in the designs, not here.
 | [0027](0027-planning-upload-body-limit.md) | Bigger request bodies only for planning-harvest's upload route | accepted, built | – |
 | [0028](0028-deploy-on-release-tags.md) | Deploy only on release tags, not on every push to main | accepted, built | – |
 
-Next free number: 0029.
+| [0029](0029-publications-folder.md) | Public pages for clients live in `publications/`, served at `/site/` | accepted, built | – |
+
+Next free number: 0030.

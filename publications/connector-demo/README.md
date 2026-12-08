@@ -1,6 +1,6 @@
 # Connector demo: Claude from memory vs Claude with the regulations connector
 
-Evidence for the explainer page `deploy/site/connector/index.html` (served at `/site/connector/`).
+Evidence for the explainer page `publications/site/connector/index.html` (served at `/site/connector/`).
 
 - `run.sh <id> "<question>" [n]`: asks Claude (headless, empty folder, no web search) the question from memory, then
   with only the regulations connector. Transcripts go to `runs/<id>-A-memory-<n>.jsonl` and `<id>-B-connector-<n>.jsonl`.
