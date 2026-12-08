@@ -61,6 +61,11 @@
 			fail_duration 10s
 		}
 	}
+	# Public pages (explainers for clients), plain files from publications/site/ (ADR 0029), read-only. Nothing secret here.
+	handle_path /site/* {
+		root * /srv/site
+		file_server
+	}
 	handle {
 		request_body {
 			max_size 256KB

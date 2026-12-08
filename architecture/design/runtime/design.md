@@ -131,6 +131,7 @@ flowchart TB
     subgraph aws["AWS eu-west-2, own VPC"]
         subgraph ec2["EC2 t4g.medium, encrypted disk, no SSH, metadata hop limit 2 (1 after S168)"]
             caddy["Caddy, HTTPS"] --> app["MCP server<br/>non-root, read-only"]
+            caddy -->|"/site/"| pages["public pages<br/>publications/site, read-only (ADR 0029)"]
             app --> pg[("firm Postgres<br/>app user: no DDL")]
             app --> cdb[("corpus-db<br/>reader login")]
             mig["migrate, one-off<br/>DB owner"] --> pg

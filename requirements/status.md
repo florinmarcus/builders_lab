@@ -32,6 +32,13 @@ last commit and waits for planning-harvest to get its own keys (S168). After the
   `deploy/cloudformation/server.yaml`. Names that keep `builders-lab` (stack, server paths, package) are listed in
   AGENTS.md.
 
+## Connector explainer page (8 Dec 2026)
+
+On `main`, live after the next release: `publications/site/connector/index.html`, served at
+`https://<server>/site/connector/` (ADR 0029). It shows, with real runs, why plain Claude feels shallow to an
+expert and what the regulations connector changes (estimating stair doors, a door-width row copied from the
+houses volume, ask-twice numbers, a pay-when-paid email). Library gaps found on the way: S179, S180. Runs and the script to repeat them: `publications/connector-demo/`.
+
 ## Live
 
 - **Regulations server has real users (7 Dec 2026).** Romanian-speaking builders in the UK use it through Claude to
