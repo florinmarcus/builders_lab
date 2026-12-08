@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude, with the official rulebook · Building regulations connector</title>
-<meta name="claude:search" content="A marketing page for building firms about a regulations connector for Claude. A phone shows a question answered from the official rulebook with a page link, a vertical data-flow diagram contrasts the model's memory with a search of an official library on our server, and three real cases compare wrong and right answers. Full test quotes fold open below.">
-<meta name="description" content="Real tests, 8 December 2026: the same building questions to Claude, from memory and with our regulations connector.">
-<meta property="og:title" content="Claude, with the official rulebook">
-<meta property="og:description" content="Answers from the regulations, not from memory. Every answer links the page.">
+<title>AI answers from memory. Ours checks first. · Building regulations knowledge base</title>
+<meta name="claude:search" content="A marketing page for building firms about a building regulations knowledge base for Claude. A phone shows a question answered from the official rulebook with a page link, a vertical data-flow diagram contrasts the model's memory with a search of an official library on our server, and three real cases compare wrong and right answers. Full test quotes fold open below.">
+<meta name="description" content="Real tests, 8 December 2026: the same building questions to Claude, from memory and with our building regulations knowledge base.">
+<meta property="og:title" content="AI answers from memory. Ours checks first.">
+<meta property="og:description" content="A building regulations knowledge base for Claude: it searches the official texts before it answers, and shows you the page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -104,6 +104,7 @@ h2 { font-size: clamp(30px, 7vw, 44px); line-height: 1.06; font-weight: 800; let
 .ans .big { font-size: clamp(54px, 15vw, 76px); line-height: 1; margin: 14px 0 8px; }
 .ans.bad .big { color: var(--red); text-decoration: line-through; text-decoration-thickness: 6px; }
 .ans.good .big { color: var(--green); }
+.ans .unit { font-size: 15px; font-weight: 600; color: var(--slate); margin: -2px 0 10px; }
 .ans q { display: block; color: var(--slate); font-size: 15px; quotes: "“" "”"; }
 .ans .tagline { margin-top: 12px; font-weight: 700; font-size: 15px; }
 .ans.bad .tagline { color: var(--red); } .ans.good .tagline { color: var(--green); }
@@ -193,12 +194,12 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
 
 <div class="wrap">
   <div class="top">
-    <div class="brand"><span class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5v13c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z M12 6v13"/></svg></span>Building regulations connector</div>
+    <div class="brand"><span class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5v13c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z M12 6v13"/></svg></span>Building regulations knowledge base</div>
     <span class="pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Works inside Claude</span>
   </div>
 
-  <h1>Claude, with the <em>official rulebook</em> open.</h1>
-  <p class="sub">Answers from the regulations, not from memory. Every answer links the page it came from.</p>
+  <h1>AI answers from memory. <em>Ours checks first.</em></h1>
+  <p class="sub">Our knowledge base holds the official building regulations, guidance and contract law for England. Claude searches it before it answers, and shows you the page.</p>
 
   <div class="hero">
     <div class="phone" aria-label="Claude answering with the connector">
@@ -206,10 +207,10 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
         <div class="notch"><i></i></div>
         <div class="chat">
           <div class="bubble">Fire doors onto the escape stair, six-storey office fit-out?</div>
-          <p class="said">The doors need <b class="code">FD30S</b> (E&nbsp;30&nbsp;Sa). A rating of 60 minutes isn't needed for the door.</p>
+          <p class="said">The doors need a <b>30-minute fire door</b> with smoke seals (FD30S). A rating of 60 minutes isn't needed for the door.</p>
           <a class="src ring" href="https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf#page=164">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5v13c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z M12 6v13"/></svg>
-            <span>Approved Document B, Table C1<small>2026 edition · page 164</small></span><span class="go">Open ↗</span>
+            <span>Approved Document B, Table C1<small>fire safety guide · 2026 · page 164</small></span><span class="go">Open ↗</span>
           </a>
         </div>
         <div class="inputbar"><span>Reply…</span><span>🎙</span></div>
@@ -221,7 +222,7 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
       <div class="nums">
         <div class="num"><b>188</b><span>official documents for England, current editions</span></div>
         <div class="num"><b>58,059</b><span>passages, searched by meaning</span></div>
-        <div class="num"><b>2 of 2</b><span>runs priced the right stair door with the connector. From memory: 0 of 2.</span></div>
+        <div class="num"><b>2 of 2</b><span>times it gave the right stair door with the knowledge base. From memory: 0 of 2.</span></div>
       </div>
     </div>
   </div>
@@ -231,7 +232,7 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
   <div class="wrap">
     <span class="eyebrow">Where the answer comes from</span>
     <h2>Same Claude. Different source.</h2>
-    <p class="lead">Plain Claude answers from what it remembers from training. With the connector, it searches our library of official documents first, and answers only from what it finds.</p>
+    <p class="lead">Plain Claude answers from what it remembers from training. With our knowledge base, it searches the official documents first, and answers only from what it finds.</p>
     <div class="flowwrap">
       <svg class="flow" viewBox="0 0 400 640" role="img" aria-label="Data flow: question to Claude; model memory path not used for rules; connector path searches the official library on our server and returns passages with page links to Claude, which answers with the link.">
         <defs>
@@ -262,7 +263,7 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
         <rect x="200" y="200" width="190" height="300" rx="16" fill="#fff" stroke="#1F2A44" stroke-width="2"/>
         <rect x="200" y="200" width="190" height="34" rx="16" fill="#1F2A44"/>
         <rect x="200" y="218" width="190" height="16" fill="#1F2A44"/>
-        <text x="295" y="222" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#fff">Our server · the connector</text>
+        <text x="295" y="222" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#fff">Our server</text>
         <!-- semantic search -->
         <rect x="214" y="248" width="162" height="64" rx="12" fill="#FBF0DC"/>
         <circle cx="236" cy="272" r="9" fill="none" stroke="#1F2A44" stroke-width="2.4"/><path d="M243 279l7 7" stroke="#1F2A44" stroke-width="2.6" stroke-linecap="round"/>
@@ -274,8 +275,8 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
         <g>
           <rect x="214" y="340" width="162" height="86" rx="12" fill="#F3F1EC"/>
           <rect x="226" y="354" width="8" height="34" rx="2" fill="#1F2A44"/><rect x="237" y="350" width="8" height="38" rx="2" fill="#3B6FB6"/><rect x="248" y="356" width="8" height="32" rx="2" fill="#E8A33D"/><rect x="259" y="352" width="8" height="36" rx="2" fill="#1F2A44"/>
-          <text x="276" y="366" class="t" style="font-size:14px">Official library</text>
-          <text x="276" y="384" class="s">England</text>
+          <text x="276" y="366" class="t" style="font-size:14px">Knowledge base</text>
+          <text x="276" y="384" class="s">official, England</text>
           <text x="226" y="406" class="s">188 documents,</text>
           <text x="226" y="420" class="s">58,059 passages</text>
         </g>
@@ -288,12 +289,12 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
         <rect x="40" y="544" width="320" height="86" rx="16" fill="#1F2A44" filter="url(#sh)"/>
         <text x="200" y="574" text-anchor="middle" class="t w">Your answer</text>
         <text x="200" y="595" text-anchor="middle" style="font-size:12.5px;fill:#C9CFDA">quote · edition date · link to the page</text>
-        <text x="200" y="615" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#E8A33D">or “not in our library” — no guessing</text>
+        <text x="200" y="615" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#E8A33D">or “not in the knowledge base”: no guessing</text>
       </svg>
       <div class="legend">
-        <div class="leg bad"><h3><i>✗</i>Without the connector</h3><p>Claude writes the answer that sounds most likely, from memory. The right rule and a nearby rule can come out as one sentence. There's no page to check, and asked again it may change.</p></div>
-        <div class="leg good"><h3><i>✓</i>With the connector</h3><p>Your question goes to our server first. It finds the official passages that match the meaning, and sends them back with their page links. Claude answers only from those. If nothing matches, it says so.</p></div>
-        <div class="leg"><h3><i style="background:#F3F1EC">↺</i>Nothing to set up</h3><p>It's one connector added to Claude. Ask in your own words, by text or voice.</p></div>
+        <div class="leg bad"><h3><i>✗</i>Plain AI</h3><p>Claude writes the answer that sounds most likely, from memory. The right rule and a nearby rule can come out as one sentence. There's no page to check, and asked again it may change.</p></div>
+        <div class="leg good"><h3><i>✓</i>With our knowledge base</h3><p>Your question goes to our server first. It finds the official passages that match the meaning, and sends them back with their page links. Claude answers only from those. If nothing matches, it says so.</p></div>
+        <div class="leg"><h3><i style="background:#F3F1EC">↺</i>Nothing to set up</h3><p>You add it to Claude once, as a connector. Then ask in your own words, by text or voice.</p></div>
       </div>
     </div>
   </div>
@@ -302,23 +303,23 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
 <section class="band">
   <div class="wrap">
     <span class="eyebrow">Case 1 · pricing a fit-out</span>
-    <h2>Six-storey office. Doors onto the escape stair.</h2>
+    <h2>Six-storey office. Which fire doors onto the escape stair?</h2>
     <p class="lead">Same question, asked twice each way. Real runs, 8 December 2026.</p>
     <div class="vs">
       <div class="ans bad">
-        <span class="who"><i></i>Plain Claude · from memory · both runs</span>
-        <div class="big code">FD60S</div>
-        <q>Over 18m … 45 min needed, so price FD60S</q>
-        <div class="tagline">✗ Used the rule for other buildings. No page.</div>
+        <span class="who"><i></i>Plain AI · from memory · both times</span>
+        <div class="big">60 min</div><div class="unit">fire door · code FD60S</div>
+        <q>45 min needed, so price FD60S</q>
+        <div class="tagline">✗ Used the rule for a different kind of building. No page to check.</div>
       </div>
       <div class="ans good">
-        <span class="who"><i></i>Claude + connector · both runs</span>
-        <div class="big code">FD30S</div>
+        <span class="who"><i></i>With our knowledge base · both times</span>
+        <div class="big">30 min</div><div class="unit">fire door · code FD30S</div>
         <q>A rating of 60 minutes isn't needed for the door.</q>
-        <div class="tagline">✓ Approved Document B, Table C1, item 2(b) · <a href="https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf#page=164">page 164 ↗</a></div>
+        <div class="tagline">✓ Approved Document B (the government's fire safety guide), Table C1 · <a href="https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf#page=164">page 164 ↗</a></div>
       </div>
     </div>
-    <div class="cost">Every stair door, on every floor, priced one grade too high.<small>From memory, Claude knew a real rule and applied it to the wrong building, both times. A tired estimator at 11 pm might not catch it.</small></div>
+    <div class="cost">Every stair door, on every floor, priced as a 60-minute door. The rule asks for 30.<small>From memory, Claude knew a real rule and applied it to the wrong building, both times. A tired estimator at 11 pm might not catch it.</small></div>
   </div>
 </section>
 
@@ -329,19 +330,19 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
     <div class="cases">
       <div class="case">
         <h3>Case 2 · Office door widths</h3>
-        <p class="k">Ordering door sets for a new office floor.</p>
+        <p class="k">How wide must the doors be? Ordering for a new office floor.</p>
         <div class="rows">
           <div class="bad"><small>From memory</small><b class="code">1050 mm</b><em>a row copied from the houses volume</em></div>
-          <div class="good"><small>With the connector</small><b class="code">800 / 825 mm</b><em>Approved Document M Vol 2, Table 2</em></div>
+          <div class="good"><small>With our knowledge base</small><b class="code">800 / 825 mm</b><em>Approved Document M (the access guide), Table 2</em></div>
         </div>
         <a class="more" href="#test-2">See the full answers ›</a>
       </div>
       <div class="case">
         <h3>Case 3 · Shower cable, asked twice</h3>
-        <p class="k">Cable sizing is in BS 7671, a paid standard we don't hold.</p>
+        <p class="k">Cable size for a new electric shower. The answer is in the Wiring Regulations, a paid standard we don't hold.</p>
         <div class="rows">
-          <div class="bad"><small>From memory</small><b class="code">64 A, then 57 A</b><em>the figure changed between askings</em></div>
-          <div class="good"><small>With the connector</small><b>“I won't give you figures from memory.”</b><em>then what the library does hold</em></div>
+          <div class="bad"><small>From memory</small><b class="code">64 A, then 57 A</b><em>the cable rating in amps changed between askings</em></div>
+          <div class="good"><small>With our knowledge base</small><b>“I won't give you figures from memory.”</b><em>then what the library does hold</em></div>
         </div>
         <a class="more" href="#test-3">See the full answers ›</a>
       </div>
@@ -372,7 +373,7 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 10A7.5 7.5 0 0 0 5.5 7.5M5 14a7.5 7.5 0 0 0 13.5 2.5M5.5 3.5v4h4M18.5 20.5v-4h-4"/></svg><b>Same answer</b>Ask twice, same facts.</div>
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg><b>No guessing</b>Says when it doesn't know.</div>
     </div>
-    <p class="fair"><b>Fair to say:</b> plain Claude is often right. In our tests it got asbestos surveys, loft escape and payment deadlines right. It slips on the detail: the row, the number, the volume. That's where the money goes.</p>
+    <p class="fair"><b>Fair to say:</b> plain AI is often right. In our tests it got asbestos surveys, loft escape and payment deadlines right. It slips on the detail: the row, the number, the volume. That's where the money goes.</p>
   </div>
 </section>
 
@@ -495,7 +496,7 @@ ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-botto
         <a class="cta" href="https://github.com/florinmarcus/building_regulations/tree/main/publications/connector-demo">See every test run <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <p>Transcripts and the script to run them again are public.</p>
       </div>
-      <div class="brand"><span class="mk" style="background:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#1F2A44" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5v13c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z M12 6v13"/></svg></span>Building regulations connector · England</div>
+      <div class="brand"><span class="mk" style="background:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#1F2A44" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5v13c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z M12 6v13"/></svg></span>Building regulations knowledge base · England</div>
     </div>
   </div>
 </div>
