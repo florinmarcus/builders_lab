@@ -136,79 +136,136 @@
     body { font-size: 1.02rem; }
     .split { grid-template-columns: 1fr; }
   }
+  /* Visual first screen (8 Dec 2026 redesign) */
+  .hero2 { padding: 34px 0 10px; }
+  .hero2 h1 { font: 800 clamp(2.3rem, 10vw, 4rem)/1.0 var(--display); letter-spacing: -0.02em; margin: 10px 0 0; }
+  .hero2 h1 .ok { color: var(--green); }
+  .race { margin: 18px 0 0; border: 2px solid var(--ink); background: #fffdf8; }
+  .race .ask { padding: 12px 14px; border-bottom: 2px solid var(--ink); font: 600 1.08rem/1.35 var(--display); background: var(--blue-soft); }
+  .race .ask .label { display: block; color: var(--blue); margin-bottom: 4px; }
+  .paths { display: grid; grid-template-columns: 1fr 1fr; }
+  .path { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 8px 16px; gap: 6px; }
+  .path + .path { border-left: 2px solid var(--ink); }
+  .path svg { width: 44px; height: 44px; }
+  .path.bad { color: var(--red); background: var(--red-soft); }
+  .path.good { color: var(--green); background: var(--green-soft); }
+  .path .who { font: 600 .95rem/1.2 var(--display); color: var(--ink); }
+  .path .who small { font: 400 .78rem var(--mono); color: var(--muted); }
+  .path .down { width: 2px; height: 22px; background: currentColor; position: relative; }
+  .path .down::after { content: ""; position: absolute; left: -5px; bottom: -2px; border: 6px solid transparent; border-top: 8px solid currentColor; }
+  .path .big { font: 700 clamp(2rem, 10vw, 2.8rem)/1 var(--mono); margin-top: 4px; }
+  .path .big s { text-decoration-thickness: 4px; }
+  .path .tag { font: 500 .78rem/1.35 var(--mono); }
+  .path .tag a { color: inherit; }
+  .race .cost { margin: 0; padding: 10px 14px; background: var(--red); color: #fff; font: 600 1rem/1.3 var(--display); text-align: center; }
+  .score .grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; border: 2px solid var(--ink); background: #fffdf8; }
+  .score .grid > * { padding: 10px 10px; border-top: 1px solid var(--rule); font-size: .95rem; line-height: 1.25; }
+  .score .grid > .hd { border-top: 0; font: 500 .72rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px; }
+  .score .hd.bad, .score .v.bad { color: var(--red); background: var(--red-soft); }
+  .score .hd.good, .score .v.good { color: var(--green); background: var(--green-soft); }
+  .score .v { font: 700 1rem/1.25 var(--mono); }
+  .score .v small { display: block; font: 400 .74rem/1.3 var(--mono); margin-top: 3px; }
+  .score .what { font-family: var(--display); font-weight: 600; color: var(--ink); text-decoration: none; }
+  .score .what::after { content: " ›"; color: var(--blue); }
+  .steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 0; }
+  .steps > li { border: 2px solid var(--ink); background: #fffdf8; padding: 12px 14px; display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; align-items: center; position: relative; }
+  .steps > li + li { margin-top: 26px; }
+  .steps > li + li::before { content: "↓"; position: absolute; top: -25px; left: 0; right: 0; text-align: center; font-size: 1.2rem; }
+  .steps svg { width: 40px; height: 40px; grid-row: span 2; color: var(--blue); }
+  .steps b { font: 600 1.05rem/1.2 var(--display); }
+  .steps span { font-size: .92rem; color: var(--muted); }
+  .steps li.fork { display: grid; grid-template-columns: 1fr 1fr; padding: 0; column-gap: 0; }
+  .fork > div { padding: 12px; display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; align-items: center; }
+  .fork svg { width: 34px; height: 34px; }
+  .fork .yes { background: var(--green-soft); color: var(--green); }
+  .fork .no { border-left: 2px solid var(--ink); }
+  .fork .yes span, .fork .no span { color: var(--ink); font-size: .86rem; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .tiles div { border: 2px solid var(--green); background: #fffdf8; padding: 12px 8px; text-align: center; font-size: .86rem; line-height: 1.3; }
+  .tiles svg { width: 38px; height: 38px; color: var(--green); display: block; margin: 0 auto 6px; }
+  .tiles b { display: block; font: 600 .98rem/1.15 var(--display); margin-bottom: 4px; }
+  .fair { margin: 16px 0 0; padding: 10px 14px; border-left: 4px solid var(--ink); background: var(--paper-2); }
+  .proofs .small { font-size: .95rem; color: var(--muted); }
+  details.proof { border: 1.5px solid var(--ink); background: #fffdf8; margin: 10px 0; }
+  details.proof > summary { cursor: pointer; padding: 12px 14px; list-style: none; display: grid; gap: 2px; position: relative; padding-right: 40px; }
+  details.proof > summary::-webkit-details-marker { display: none; }
+  details.proof > summary::after { content: "+"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font: 600 1.5rem var(--mono); color: var(--blue); }
+  details.proof[open] > summary::after { content: "−"; }
+  details.proof > summary b { font: 600 1.08rem/1.25 var(--display); }
+  details.proof[open] { padding: 0 14px 12px; }
+  details.proof[open] > summary { margin: 0 -14px 8px; border-bottom: 1px dashed var(--rule); }
+  @media (min-width: 720px) {
+    .path svg { width: 56px; height: 56px; }
+  }
 </style>
 </head>
 <body>
 <main>
   <div class="sheet">
-  <header class="hero">
-    <span class="label">Building regulations connector · real tests, 8 December 2026</span>
-    <h1>Sounds right. <span class="wrong">Priced wrong.</span></h1>
-    <p class="lede">Plain AI sounds expert on subjects you don't know, and shallow on the one you know best. That isn't your imagination. Here is why, shown with real answers, and what our regulations connector changes.</p>
-
-    <div class="priceline" role="table" aria-label="Doors to the escape stair, six-storey office">
-      <div class="row" role="row"><span class="label">Doors onto the escape stair · six-storey office · over 18&nbsp;m</span><span></span></div>
-      <div class="row" role="row"><span>Claude from memory, asked twice</span><span class="spec struck">FD60S</span></div>
-      <div class="row" role="row"><span>Claude with the connector, asked twice</span><span class="spec ok">FD30S</span></div>
-      <div class="row" role="row"><span>Approved Document B, Table C1, item 2(b)</span><span class="spec ok">E&nbsp;30&nbsp;Sa / FD&nbsp;30&nbsp;S</span>
-        <span class="note">Every stair door, on every floor, priced one grade too high. The memory answer read the wrong row of the table.</span></div>
-    </div>
-    <p class="caption">Full answers and the official text are in <a href="#test-1">Test 1</a>.</p>
+  <header class="hero2">
+    <span class="label">Real tests · 8 Dec 2026</span>
+    <h1>Plain AI guesses.<br><span class="ok">Ours opens the book.</span></h1>
   </header>
 
-  <section>
-    <span class="label">The problem</span>
-    <h2>AI answers from memory. It doesn't open the book.</h2>
-    <p>A model like Claude learned from a huge amount of text: guidance, forums, old editions, other countries. Ask it a question and it writes the answer that sounds most likely. It doesn't look anything up.</p>
-    <div class="three">
-      <div><b>It blends sources.</b>The right rule and a nearby rule can come out as one confident sentence.</div>
-      <div><b>Ask twice, get two answers.</b>Numbers and details can change between askings.</div>
-      <div><b>It can't show you the page.</b>So you can't check it in seconds. You have to know already.</div>
-    </div>
-    <p>On a subject you don't know, it all sounds expert. On yours, you see the cracks. Our tests show that exactly.</p>
-  </section>
-
-  <section>
-    <span class="label">The fix</span>
-    <h2>The connector gives Claude the book, and rules for using it.</h2>
-    <p>The connector plugs into Claude. Behind it is a library of official documents for England: 188 documents, cut into 58,059 passages. They include the Building Regulations, all the Approved Documents, the Construction Act and the Scheme for Construction Contracts, HSE guidance and HMRC guidance on CIS and VAT. Only versions in force from 1 January 2025 are held, each with its edition date.</p>
-
-    <div class="lanes">
-      <div class="lane">
-        <span class="label">Without the connector</span>
-        <div class="flow">
-          <div class="box">Your question</div>
-          <div class="arrow"></div>
-          <div class="box">Claude's memory<br><small>everything it read in training, mixed</small></div>
-          <div class="arrow"></div>
-          <div class="box red">A fluent answer<br><small>no page to check · may change next time</small></div>
-        </div>
+  <figure class="race" aria-label="The same question answered two ways">
+    <div class="ask"><span class="label">Same question</span>"Fire doors onto the escape stair, six-storey office?"</div>
+    <div class="paths">
+      <div class="path bad">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34a9 9 0 0 1-1-18 12 12 0 0 1 23 2 8 8 0 0 1-1 16z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><text x="24" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">?</text></svg>
+        <span class="who">Plain AI<br><small>from memory</small></span>
+        <span class="down" aria-hidden="true"></span>
+        <span class="big"><s>FD60S</s></span>
+        <span class="tag">✗ wrong row of the table<br>no page to check</span>
       </div>
-      <div class="lane">
-        <span class="label">With the connector</span>
-        <div class="flow">
-          <div class="box">Your question</div>
-          <div class="arrow"></div>
-          <div class="box blue">Search the library by meaning<br><small>official text, England, current editions</small></div>
-          <div class="arrow">found?</div>
-          <div class="split">
-            <div class="box green"><b>Yes:</b> answer only from those passages, with the quote, the edition date and a link to the page</div>
-            <div class="box"><b>No:</b> "not in our library". Then what to check and who to ask. No guessing.</div>
-          </div>
-        </div>
+      <div class="path good">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12c6-3 12-3 18 1 6-4 12-4 18-1v26c-6-3-12-3-18 1-6-4-12-4-18-1z M24 13v26" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+        <span class="who">With our connector<br><small>official library</small></span>
+        <span class="down" aria-hidden="true"></span>
+        <span class="big">FD30S</span>
+        <span class="tag">✓ Approved Doc B, Table C1<br><a href="https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf#page=164">link to page 164</a></span>
       </div>
     </div>
+    <figcaption class="cost">Every stair door, every floor, priced one grade too high.</figcaption>
+  </figure>
 
-    <div class="aside">
-      <span class="label">What "semantic search" means, in plain words</span>
-      <p>It searches by meaning, not by exact words. Your words don't have to match the document's. Ask about "the door between the garage and the house", and it finds Approved Document B's passage titled "Separation between garage and dwellinghouse".</p>
-      <p>The search finds the right pages. Claude then reads them and writes the answer, but it has to stay inside what the pages say.</p>
+  <section class="score">
+    <h2>3 real tests. Asked twice each way.</h2>
+    <div class="grid">
+      <div class="hd"></div><div class="hd bad">Plain AI</div><div class="hd good">Our connector</div>
+      <a class="what" href="#test-1">Stair door fire rating</a><div class="v bad">FD60S ✗</div><div class="v good">FD30S ✓</div>
+      <a class="what" href="#test-2">Office door width</a><div class="v bad">1050&nbsp;mm ✗<small>copied from the house rules</small></div><div class="v good">800 / 825&nbsp;mm ✓</div>
+      <a class="what" href="#test-3">Shower cable, asked twice</a><div class="v bad">64&nbsp;A, then 57&nbsp;A ✗</div><div class="v good">"Not in the book. I won't guess." ✓</div>
     </div>
   </section>
 
-  <section class="test" id="test-1">
-    <span class="label">Test 1 · estimating</span>
-    <h2>Pricing the doors onto the escape stair</h2>
+  <section class="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h32v22H22l-9 8v-8H8z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><b>You ask</b><span>in your own words, by voice or text</span></li>
+      <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M29 29l11 11" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><b>It searches the official book</b><span>188 documents for England, current editions</span></li>
+      <li class="fork">
+        <div class="yes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 28l8-8M17 22l-4 4a6 6 0 0 0 9 9l4-4M31 26l4-4a6 6 0 0 0-9-9l-4 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><b>Found</b><span>answer + the page link</span></div>
+        <div class="no"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 34L34 14" stroke="currentColor" stroke-width="3"/></svg><b>Not found</b><span>"not in our library", and who to ask</span></div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="why">
+    <h2>Why it's worth using</h2>
+    <div class="tiles">
+      <div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 28l8-8M17 22l-4 4a6 6 0 0 0 9 9l4-4M31 26l4-4a6 6 0 0 0-9-9l-4 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><b>Check it in 10 seconds</b>Every answer links the page it came from.</div>
+      <div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 20a15 15 0 0 0-27-5M10 28a15 15 0 0 0 27 5M11 7v8h8M37 41v-8h-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Same answer twice</b>Ask again, get the same facts.</div>
+      <div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 26V12a3 3 0 0 1 6 0v10V9a3 3 0 0 1 6 0v13V12a3 3 0 0 1 6 0v18a12 12 0 0 1-23 4l-4-8a3 3 0 0 1 5-3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><b>No guessing</b>Says when it doesn't know.</div>
+    </div>
+    <p class="fair"><b>Fair to say:</b> plain AI is often right. It slips on the detail: the row, the number, the volume. That's where the money goes.</p>
+  </section>
+
+  <section class="proofs">
+    <span class="label">The proof</span>
+    <h2>Full answers, word for word</h2>
+    <p class="small">Tap a test to open it. Every quote is copied from a real run, and the official text is linked.</p>
+  <details class="proof" id="test-1">
+    <summary><span class="label">Test 1 · estimating</span><b>Pricing the doors onto the escape stair</b></summary>
     <p class="q">"We are pricing an office fit-out on floors 2 to 5 of a six-storey office building in London. What fire resistance do the new partitions and doors next to the escape stair need, so we price the right products?"</p>
     <div class="compare">
       <div class="card mem">
@@ -227,11 +284,10 @@
     </div>
     <p style="margin-top:14px">From memory, Claude knew a real rule and used it on the wrong building. It did that in both runs. An estimator who trusts it prices every stair door one grade too high. A fire engineer would catch it. A tired estimator at 11 pm might not.</p>
     <p>The connector was careful about walls too. It gave 60 minutes as a provisional figure, said it couldn't find the specific wall row, and told the estimator to state that assumption in the quote.</p>
-  </section>
+  </details>
 
-  <section class="test" id="test-2">
-    <span class="label">Test 2 · door schedule</span>
-    <h2>A table row that doesn't exist</h2>
+  <details class="proof" id="test-2">
+    <summary><span class="label">Test 2 · door schedule</span><b>A table row that doesn't exist</b></summary>
     <p class="q">"We're fitting out a new office floor in England. What minimum effective clear width do the internal doors on main routes need, so we order the right door sets?"</p>
     <div class="compare">
       <div class="card mem">
@@ -251,11 +307,10 @@
     </div>
     <p style="margin-top:14px">So Claude mixed the house rules into an office answer, and turned a corridor width into a door width. The row looked exactly like the real ones. On a floor with forty doors, it decides which doorsets you order and which openings you form. You only find out when someone checks the table.</p>
     <p>The connector also said the library's copy of the table was hard to read, and told the estimator to check the PDF before ordering. It linked the page so that takes ten seconds.</p>
-  </section>
+  </details>
 
-  <section class="test" id="test-3">
-    <span class="label">Test 3 · ask twice</span>
-    <h2>Same question, different numbers</h2>
+  <details class="proof" id="test-3">
+    <summary><span class="label">Test 3 · ask twice</span><b>Same question, different numbers</b></summary>
     <p class="q">"I'm fitting a new 9.5kW electric shower in a house in England. The cable run from the consumer unit is about 20 metres. What cable size and breaker do I need?"</p>
     <p>Cable sizes come from BS 7671, the Wiring Regulations. That is a paid British Standard, so our library holds only a link to it. From memory, Claude answered anyway. We asked twice:</p>
     <table class="nums">
@@ -269,11 +324,10 @@
       <blockquote>"Our regulations library does not cover cable and breaker sizing yet … <mark class="g">I won't give you figures from memory</mark>, because a wrong cable size on a 40A+ shower circuit is a fire risk."<cite>run 1</cite></blockquote>
       <p style="margin:10px 0 0">Then it gave what the library does hold. A new circuit is notifiable work (Approved Document P, paragraph 2.5). Sockets should be at least 3 m from a bath or shower tray (Diagram 2). Both came with page links, and it said to check sizing with BS 7671 and the shower maker's manual.</p>
     </div>
-  </section>
+  </details>
 
-  <section class="test" id="test-4">
-    <span class="label">Test 4 · replying to an email about money</span>
-    <h2>A firm reply you can back up line by line</h2>
+  <details class="proof" id="test-4">
+    <summary><span class="label">Test 4 · replying to an email about money</span><b>A firm reply you can back up line by line</b></summary>
     <p class="q">"The main contractor emailed us: 'We will pay your application for £48,000 when the client pays us, and we are holding back 10% for snagging.' Our subcontract does not mention pay-when-paid. Draft a short, firm reply and tell me what rules back it up."</p>
     <p>To be fair: from memory, Claude got the law right in both runs. Pay-when-paid is ineffective under section 113 of the Construction Act, and a deduction needs a valid pay-less notice. Payment law is widely written about.</p>
     <p>The connector's drafts were different in two ways that matter when money is at stake:</p>
@@ -285,46 +339,35 @@
       </li>
     </ul>
     <p>JCT and NEC subcontract wording is not in the library, because it is paid. So the connector points you to your own subcontract instead of making up a clause.</p>
-  </section>
+  </details>
 
-  <section>
-    <span class="label">Fair to say</span>
-    <h2>Plain AI is often right</h2>
-    <p>We also asked three common questions from memory: is a landlord's "no asbestos" register enough before a strip-out, can a loft use an escape window instead of a protected stair, and what are the Scheme's payment deadlines. Claude got all three right. That's why plain AI sounds so good.</p>
-    <p>The gap opens on detail: which row of a table, which number, which edition, which document. That is exactly where an expert notices, and where a mistake costs money.</p>
-  </section>
+  <details class="proof">
+    <summary><span class="label">In plain words</span><b>What "semantic search" means</b></summary>
+    <p>It searches by meaning, not by exact words. Your words don't have to match the document's. Ask about "the door between the garage and the house", and it finds Approved Document B's passage titled "Separation between garage and dwellinghouse".</p>
+    <p>The library: 188 official documents for England, cut into 58,059 passages. The Building Regulations, all the Approved Documents, the Construction Act and the Scheme for Construction Contracts, HSE guidance, HMRC guidance on CIS and VAT. Only versions in force from 1 January 2025, each with its edition date.</p>
+    <p>The search finds the right pages. Claude then writes the answer, but it has to stay inside what the pages say.</p>
+  </details>
 
-  <section>
-    <span class="label">What changes for you</span>
-    <h2>Checkable in seconds, the same every time</h2>
-    <div class="changes">
-      <div><b>A page you can open.</b>Every point comes with the document, the section, the edition date and a link.</div>
-      <div><b>The same answer when you ask again.</b>In our tests, every repeated run gave the same facts.</div>
-      <div><b>"Not in our library" instead of a guess.</b>It names what to check and who to ask: building control, an engineer, your contract.</div>
-      <div><b>Current editions, England only.</b>It answers from the text in force, and says which edition.</div>
-    </div>
-  </section>
-
-  <section>
-    <span class="label">Limits</span>
-    <h2>What it does not do</h2>
+  <details class="proof">
+    <summary><span class="label">Limits</span><b>What it does not do</b></summary>
     <ul class="plain">
       <li>It never says "compliant" or "safe". It says what the rules say and what you must check. Building control, a fire engineer or a solicitor still decide.</li>
       <li>British Standards, PAS, NHBC, JCT and NEC are paid. The library lists them with links only.</li>
       <li>England only. Wales and Scotland have their own rules.</li>
       <li>A project's own fire strategy can set higher ratings than the Approved Document. It always wins.</li>
     </ul>
-  </section>
+  </details>
 
-  <section>
-    <span class="label">How we tested</span>
-    <h2>Real runs, nothing edited</h2>
+  <details class="proof">
+    <summary><span class="label">How we tested</span><b>Real runs, nothing edited</b></summary>
     <ul class="plain">
       <li>8 December 2026. Claude Sonnet 5.5, run from Claude Code with no project files and no web search.</li>
       <li>Each question was asked twice from memory, then twice with only the regulations connector switched on.</li>
       <li>Quotes on this page are copied from those runs. The official text was checked in the library and is linked.</li>
       <li>Every transcript and the script to run it again are public: <a href="https://github.com/florinmarcus/building_regulations/tree/main/publications/connector-demo">publications/connector-demo on GitHub</a>.</li>
     </ul>
+  </details>
+
   </section>
 
   <footer>
@@ -332,5 +375,10 @@
   </footer>
   </div>
 </main>
+<script>
+  // A link to a folded test opens it.
+  function openHash() { var el = location.hash && document.querySelector(location.hash); if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); } }
+  addEventListener('hashchange', openHash); openHash();
+</script>
 </body>
 </html>
