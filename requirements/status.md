@@ -34,8 +34,8 @@ last commit and waits for planning-harvest to get its own keys (S168). After the
 
 ## Connector explainer page (8 Dec 2026)
 
-On `main`, live after the next release: `publications/site/connector/index.html`, served at
-`https://<server>/site/connector/` (ADR 0029). It shows, with real runs, why plain Claude feels shallow to an
+Live since 8 Dec 2026 (main `fff6b68`, deployed by `upgrade.sh` through SSM, no tag: S181):
+`publications/site/connector/index.html`, served at `https://<server>/site/connector/` (ADR 0029). It shows, with real runs, why plain Claude feels shallow to an
 expert and what the regulations connector changes (estimating stair doors, a door-width row copied from the
 houses volume, ask-twice numbers, a pay-when-paid email). Library gaps found on the way: S179, S180. Runs and the script to repeat them: `publications/connector-demo/`.
 
