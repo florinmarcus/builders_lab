@@ -4,268 +4,383 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sounds right. Priced wrong. Why plain AI feels shallow, and what the regulations connector changes</title>
-<meta name="claude:search" content="An explainer page for building firms comparing plain AI answers with answers from a regulations connector. A two-path picture shows the same fire-door question answered wrongly from memory and rightly from the official text, then a score table of three tests, a three-step flow and three reasons. Full test quotes fold open below.">
+<title>Claude, with the official rulebook · Building regulations connector</title>
+<meta name="claude:search" content="A marketing page for building firms about a regulations connector for Claude. A phone shows a question answered from the official rulebook with a page link, a vertical data-flow diagram contrasts the model's memory with a search of an official library on our server, and three real cases compare wrong and right answers. Full test quotes fold open below.">
 <meta name="description" content="Real tests, 8 December 2026: the same building questions to Claude, from memory and with our regulations connector.">
-<meta property="og:title" content="Sounds right. Priced wrong.">
-<meta property="og:description" content="Why plain AI feels shallow on the subject you know best, and what the regulations connector changes. Three real tests.">
+<meta property="og:title" content="Claude, with the official rulebook">
+<meta property="og:description" content="Answers from the regulations, not from memory. Every answer links the page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --paper: #f5f2ea;
-    --paper-2: #ece7db;
-    --ink: #1c2230;
-    --muted: #5b6272;
-    --rule: #d6cfbf;
-    --blue: #234a7d;
-    --blue-soft: #e3e9f2;
-    --red: #b8321b;
-    --red-soft: #f6e1db;
-    --green: #2c6a3e;
-    --green-soft: #e0ecdf;
-    --display: "Fraunces", Georgia, serif;
-    --body: "Source Serif 4", Georgia, serif;
-    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; background: var(--paper); color: var(--ink);
-    font: 400 1.08rem/1.6 var(--body);
-    background-image:
-      linear-gradient(var(--paper-2) 1px, transparent 1px),
-      linear-gradient(90deg, var(--paper-2) 1px, transparent 1px);
-    background-size: 28px 28px;
-  }
-  main { max-width: 760px; margin: 0 auto; padding: 0 20px 80px; }
-  .sheet { background: var(--paper); }
-  a { color: var(--blue); text-underline-offset: 3px; }
-  .label { font: 500 .72rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* VOICE: a sales leaflet for builders, same family as the planning-harvest leaflet.
+   IDEA: the rulebook on the site office desk: Claude has to open it before it answers.
+   PICTURE: a phone with a real answer and its page link; then the data flow, model memory vs our library.
+   COLOUR and TYPE: navy, amber, stone; Inter 800 headlines, mono only for product codes.
+   LAYOUT: one column on a phone, two on a laptop; navy bands open and close. */
+:root { --navy:#1F2A44; --navy2:#2C3A5C; --amber:#E8A33D; --amber-soft:#FBF0DC; --slate:#5B6573; --stone:#F3F1EC;
+        --line:#DDD8CE; --red:#C0392B; --red-soft:#FBE9E6; --green:#1E7A4C; --green-soft:#E4F3EA; --blue:#3B6FB6; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--stone); color: var(--navy); font: 400 16.5px/1.55 Inter, "Helvetica Neue", Arial, sans-serif;
+       font-feature-settings: "ss01", "cv11"; overflow-x: clip; }
+a { color: var(--blue); text-underline-offset: 3px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.code { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: -.01em; }
 
-  /* Hero */
-  header.hero { padding: 56px 0 28px; border-bottom: 2px solid var(--ink); }
-  .hero h1 {
-    font: 800 clamp(2.6rem, 9vw, 4.6rem)/0.98 var(--display);
-    letter-spacing: -0.02em; margin: 14px 0 18px;
-  }
-  .hero h1 .wrong { color: var(--red); position: relative; white-space: nowrap; }
-  .hero h1 .wrong::after {
-    content: ""; position: absolute; left: -2%; right: -2%; bottom: .08em; height: .12em;
-    background: var(--red); transform: rotate(-1.5deg); border-radius: 3px; opacity: .85;
-  }
-  .lede { font-size: 1.22rem; line-height: 1.5; max-width: 34em; margin: 0; }
+/* top */
+.top { padding: 22px 0 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+.brand .mk { width: 34px; height: 34px; border-radius: 8px; background: var(--navy); display: grid; place-items: center; }
+.brand .mk svg { width: 20px; height: 20px; }
+.pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #C9C3B7; background: #fff; border-radius: 99px;
+        padding: 6px 13px; font-size: 13.5px; font-weight: 600; }
+h1 { font-size: clamp(38px, 9.5vw, 66px); line-height: 1.02; font-weight: 800; letter-spacing: -.03em; margin: 26px 0 0;
+     text-wrap: balance; max-width: 15ch; }
+h1 em { font-style: normal; color: var(--amber); }
+.sub { font-size: clamp(18px, 4.6vw, 22px); line-height: 1.4; color: var(--slate); margin: 14px 0 0; max-width: 34ch; text-wrap: balance; }
 
-  /* The price line: the one bold moment */
-  .priceline {
-    margin: 30px 0 6px; border: 2px solid var(--ink); background: #fffdf8;
-    display: grid; grid-template-columns: 1fr; font-family: var(--mono); font-size: .92rem;
-  }
-  .priceline .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 12px 16px; border-top: 1px dashed var(--rule); align-items: baseline; }
-  .priceline .row:first-child { border-top: 0; background: var(--paper-2); }
-  .priceline .spec { font-weight: 500; }
-  .priceline .struck { color: var(--red); text-decoration: line-through; text-decoration-thickness: 2px; }
-  .priceline .ok { color: var(--green); font-weight: 500; }
-  .priceline .note { font-family: var(--body); font-size: .95rem; color: var(--muted); grid-column: 1 / -1; }
-  .caption { font-size: .9rem; color: var(--muted); margin: 8px 0 0; }
+/* hero: phone + numbers */
+.hero { display: grid; gap: 34px; margin-top: 30px; padding-bottom: 44px; align-items: center; }
+.phone { width: min(330px, 100%); margin: 0 auto; border-radius: 44px; background: #12161F; padding: 9px;
+         box-shadow: 0 24px 50px rgba(31,42,68,.24), 0 4px 10px rgba(31,42,68,.18); }
+.screen { border-radius: 36px; background: #fff; overflow: hidden; }
+.notch { height: 34px; display: flex; justify-content: center; align-items: center; }
+.notch i { width: 86px; height: 18px; border-radius: 20px; background: #12161F; }
+.chat { padding: 4px 14px 14px; font-size: 14px; line-height: 1.45; }
+.bubble { margin-left: auto; width: fit-content; max-width: 86%; background: var(--stone); border-radius: 16px; padding: 9px 13px; font-weight: 500; }
+.said { margin: 14px 0 0; color: #23262d; }
+.said b.code { font-size: 20px; color: var(--navy); }
+.src { display: flex; gap: 8px; align-items: center; margin-top: 10px; border: 1.5px solid var(--navy); border-radius: 12px; padding: 8px 10px;
+       font-size: 12.5px; font-weight: 600; position: relative; }
+.src svg { flex: none; width: 22px; height: 22px; color: var(--amber); }
+.src small { display: block; font-weight: 500; color: var(--slate); }
+.src .go { margin-left: auto; color: var(--blue); font-weight: 700; white-space: nowrap; }
+.src span:not(.go) { text-decoration: none; }
+.src { text-decoration: none; color: var(--navy); }
+.ring { box-shadow: 0 0 0 5px rgba(232,163,61,.35); }
+.inputbar { margin: 4px 14px 14px; border: 1px solid var(--line); border-radius: 99px; padding: 9px 14px; font-size: 13px; color: #9AA0A8;
+            display: flex; justify-content: space-between; }
+.home { width: 110px; height: 5px; border-radius: 4px; background: #12161F; margin: 0 auto 8px; }
+.callout { display: inline-block; background: var(--navy); color: #fff; font-weight: 700; font-size: 18px; padding: 10px 18px;
+           border-radius: 99px; }
+.nums { display: grid; gap: 22px; margin-top: 22px; }
+.num b { display: block; font-size: clamp(44px, 11vw, 60px); line-height: 1; font-weight: 800; color: var(--amber); letter-spacing: -.03em; }
+.num span { display: block; font-size: 17px; font-weight: 500; margin-top: 4px; }
 
-  section { padding: 44px 0 8px; }
-  h2 { font: 700 clamp(1.6rem, 5vw, 2.15rem)/1.12 var(--display); letter-spacing: -0.01em; margin: 6px 0 14px; }
-  h3 { font: 600 1.18rem/1.3 var(--display); margin: 26px 0 8px; }
-  p { margin: 0 0 14px; }
+/* sections */
+.band { padding: 56px 0; }
+.band.white { background: #fff; }
+.band.navy { background: var(--navy); color: #fff; }
+.eyebrow { font-size: 14px; font-weight: 700; color: var(--amber); }
+h2 { font-size: clamp(30px, 7vw, 44px); line-height: 1.06; font-weight: 800; letter-spacing: -.025em; margin: 6px 0 0; text-wrap: balance; max-width: 20ch; }
+.lead { font-size: 18px; color: var(--slate); margin: 12px 0 0; max-width: 46ch; }
+.navy .lead { color: #C9CFDA; }
 
-  /* Three problems */
-  .three { display: grid; gap: 14px; margin: 18px 0 6px; }
-  .three div { border-left: 4px solid var(--red); padding: 4px 0 4px 14px; }
-  .three b { display: block; font-family: var(--display); font-size: 1.12rem; }
+/* flow diagram */
+.flowwrap { display: grid; gap: 30px; margin-top: 30px; align-items: start; }
+.flow { width: 100%; max-width: 460px; margin: 0 auto; display: block; height: auto; }
+.flow text { font-family: Inter, Arial, sans-serif; }
+.flow .t { font-size: 15px; font-weight: 700; fill: var(--navy); }
+.flow .s { font-size: 12px; font-weight: 500; fill: var(--slate); }
+.flow .w { fill: #fff; }
+.flow .live { stroke-dasharray: 6 7; animation: run 1.1s linear infinite; }
+@keyframes run { to { stroke-dashoffset: -26; } }
+@media (prefers-reduced-motion: reduce) { .flow .live { animation: none; } }
+.legend { display: grid; gap: 14px; align-content: start; }
+.leg { background: #fff; border-radius: 16px; padding: 16px 18px; border: 1px solid var(--line); }
+.leg h3 { margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.leg h3 i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 14px; flex: none; }
+.leg.bad h3 i { background: var(--red-soft); color: var(--red); }
+.leg.good h3 i { background: var(--amber); color: var(--navy); }
+.leg p { margin: 6px 0 0; color: var(--slate); font-size: 15.5px; }
 
-  /* Flow diagrams */
-  .lanes { display: grid; gap: 18px; margin: 20px 0; }
-  .lane { border: 1.5px solid var(--ink); background: #fffdf8; padding: 16px; }
-  .lane .label { margin-bottom: 10px; display: block; }
-  .flow { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-  .box { border: 1.5px solid var(--ink); padding: 9px 12px; background: var(--paper); font-size: .98rem; }
-  .box.blue { background: var(--blue-soft); border-color: var(--blue); }
-  .box.green { background: var(--green-soft); border-color: var(--green); }
-  .box.red { background: var(--red-soft); border-color: var(--red); }
-  .arrow { text-align: center; font: 500 .8rem/1 var(--mono); color: var(--muted); padding: 6px 0; }
-  .arrow::before { content: "↓"; display: block; font-size: 1.1rem; color: var(--ink); }
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .split .arrow { padding-top: 2px; }
+/* case 1 showcase */
+.vs { display: grid; gap: 16px; margin-top: 28px; }
+.ans { border-radius: 20px; padding: 20px; background: #fff; border: 1px solid var(--line); position: relative; }
+.ans .who { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.ans .who i { width: 10px; height: 10px; border-radius: 50%; }
+.ans.bad .who i { background: var(--red); } .ans.good .who i { background: var(--green); }
+.ans .big { font-size: clamp(54px, 15vw, 76px); line-height: 1; margin: 14px 0 8px; }
+.ans.bad .big { color: var(--red); text-decoration: line-through; text-decoration-thickness: 6px; }
+.ans.good .big { color: var(--green); }
+.ans q { display: block; color: var(--slate); font-size: 15px; quotes: "“" "”"; }
+.ans .tagline { margin-top: 12px; font-weight: 700; font-size: 15px; }
+.ans.bad .tagline { color: var(--red); } .ans.good .tagline { color: var(--green); }
+.ans.good { border: 2px solid var(--navy); }
+.cost { margin-top: 18px; background: var(--amber-soft); border-left: 6px solid var(--amber); border-radius: 0 14px 14px 0; padding: 16px 18px;
+        font-size: 19px; font-weight: 700; line-height: 1.35; }
+.cost small { display: block; font-size: 14.5px; font-weight: 500; color: var(--slate); margin-top: 6px; }
 
-  .aside { background: var(--blue-soft); border: 1.5px solid var(--blue); padding: 14px 16px; margin: 18px 0; }
-  .aside .label { color: var(--blue); }
-  .aside p:last-child { margin-bottom: 0; }
+/* more cases */
+.cases { display: grid; gap: 14px; margin-top: 26px; }
+.case { background: #fff; border-radius: 18px; border: 1px solid var(--line); overflow: hidden; }
+.case h3 { margin: 0; padding: 16px 18px 0; font-size: 18px; font-weight: 800; }
+.case p.k { margin: 4px 0 0; padding: 0 18px; color: var(--slate); font-size: 14.5px; }
+.case .rows { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; border-top: 1px solid var(--line); }
+.case .rows div { padding: 12px 18px 16px; }
+.case .rows div + div { border-left: 1px solid var(--line); }
+.case .rows small { display: block; font-size: 12.5px; font-weight: 700; color: var(--slate); }
+.case .rows b { display: block; font-size: 22px; line-height: 1.2; margin-top: 4px; }
+.case .rows .bad b { color: var(--red); } .case .rows .good b { color: var(--green); }
+.case .rows em { display: block; font-style: normal; font-size: 13px; color: var(--slate); margin-top: 4px; }
+.case a.more { display: block; padding: 11px 18px; border-top: 1px solid var(--line); font-size: 14.5px; font-weight: 600; text-decoration: none; }
 
-  /* Test cards */
-  .test { border-top: 2px solid var(--ink); }
-  .q { font-family: var(--display); font-style: italic; font-size: 1.12rem; border-left: 4px solid var(--blue); padding: 6px 0 6px 14px; margin: 14px 0 20px; }
-  .compare { display: grid; gap: 14px; margin: 10px 0 16px; }
-  .card { border: 1.5px solid var(--ink); background: #fffdf8; padding: 14px 16px; }
-  .card.mem { border-color: var(--red); }
-  .card.con { border-color: var(--green); }
-  .card .label { display: block; margin-bottom: 8px; }
-  .card.mem .label { color: var(--red); }
-  .card.con .label { color: var(--green); }
-  blockquote { margin: 8px 0; padding: 0 0 0 12px; border-left: 2px solid var(--rule); font-size: .98rem; }
-  blockquote cite { display: block; font: 400 .74rem/1.4 var(--mono); color: var(--muted); font-style: normal; margin-top: 3px; }
-  .verdict { border: 1.5px dashed var(--ink); padding: 12px 16px; background: var(--paper); }
-  .verdict b { font-family: var(--display); }
-  mark { background: var(--red-soft); color: var(--red); padding: 0 .15em; font-weight: 600; }
-  mark.g { background: var(--green-soft); color: var(--green); }
+/* semantic search strip */
+.sem { display: grid; gap: 10px; margin-top: 26px; }
+.sem div { background: var(--navy2); border-radius: 14px; padding: 14px 16px; }
+.sem small { display: block; color: var(--amber); font-weight: 700; font-size: 13px; }
+.sem b { display: block; font-size: 17px; margin-top: 3px; }
+.sem .arrow { background: none; padding: 0; text-align: center; color: var(--amber); font-size: 22px; line-height: 1; }
 
-  table.nums { width: 100%; border-collapse: collapse; font-size: .95rem; margin: 10px 0 16px; background: #fffdf8; }
-  table.nums th, table.nums td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top; }
-  table.nums th { font: 500 .72rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--paper-2); }
-  table.nums td.diff { color: var(--red); font-weight: 600; }
+/* reasons */
+.why { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 26px; }
+.why div { background: #fff; border-radius: 16px; border: 1px solid var(--line); padding: 16px 12px; text-align: center; font-size: 14px; color: var(--slate); }
+.why svg { width: 34px; height: 34px; color: var(--amber); display: block; margin: 0 auto 8px; }
+.why b { display: block; color: var(--navy); font-size: 16px; line-height: 1.2; margin-bottom: 4px; }
+.fair { margin-top: 18px; font-size: 16px; color: var(--slate); max-width: 60ch; }
+.fair b { color: var(--navy); }
 
-  ul.plain { padding-left: 1.1em; margin: 8px 0 14px; }
-  ul.plain li { margin-bottom: 6px; }
-  .changes { display: grid; gap: 12px; margin-top: 14px; }
-  .changes div { border: 1.5px solid var(--green); background: #fffdf8; padding: 12px 14px; }
-  .changes b { font-family: var(--display); display: block; }
+/* proof (folded) */
+.proofs details.proof { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin: 10px 0; }
+details.proof > summary { cursor: pointer; padding: 14px 48px 14px 18px; list-style: none; position: relative; display: grid; gap: 2px; }
+details.proof > summary::-webkit-details-marker { display: none; }
+details.proof > summary::after { content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 24px; font-weight: 700; color: var(--amber); }
+details.proof[open] > summary::after { content: "−"; }
+details.proof > summary .label { font-size: 12.5px; font-weight: 700; color: var(--slate); text-transform: none; letter-spacing: 0; }
+details.proof > summary b { font-size: 17px; }
+details.proof[open] { padding: 0 18px 14px; }
+details.proof[open] > summary { margin: 0 -18px 10px; border-bottom: 1px solid var(--line); }
+details.proof h2 { font-size: 20px; }
+details.proof .label { display: block; font-size: 12.5px; font-weight: 700; color: var(--slate); }
+.q { font-weight: 600; border-left: 4px solid var(--amber); padding: 4px 0 4px 12px; margin: 10px 0 16px; }
+.compare { display: grid; gap: 12px; margin: 10px 0 14px; }
+.card { border-radius: 12px; padding: 12px 14px; border: 1px solid var(--line); background: var(--stone); }
+.card.mem { background: var(--red-soft); border-color: #F0C9C2; } .card.con { background: var(--green-soft); border-color: #BFE0CC; }
+.card .label { margin-bottom: 6px; }
+blockquote { margin: 8px 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); font-size: 15px; }
+blockquote cite { display: block; font-size: 12px; color: var(--slate); font-style: normal; margin-top: 3px; }
+mark { background: #F6D5CF; color: var(--red); padding: 0 .15em; font-weight: 600; border-radius: 3px; }
+mark.g { background: #CDEBD9; color: var(--green); }
+.verdict { border-radius: 12px; padding: 12px 14px; background: var(--amber-soft); font-size: 15px; }
+table.nums { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 10px 0 14px; }
+table.nums th, table.nums td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+table.nums th { font-size: 12.5px; color: var(--slate); background: var(--stone); }
+table.nums td.diff { color: var(--red); font-weight: 600; }
+ul.plain { padding-left: 1.1em; margin: 8px 0 12px; } ul.plain li { margin-bottom: 6px; }
 
-  footer { margin-top: 48px; padding-top: 18px; border-top: 2px solid var(--ink); font-size: .92rem; color: var(--muted); }
+/* end band */
+.endband { background: var(--navy); color: #fff; padding: 40px 0 46px; }
+.endband .row { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; justify-content: space-between; }
+.cta { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: var(--navy); font-weight: 800; font-size: 19px;
+       padding: 14px 24px; border-radius: 99px; text-decoration: none; }
+.cta svg { width: 22px; height: 22px; }
+.endband p { margin: 10px 0 0; color: #C9CFDA; font-size: 14.5px; }
+.endband .brand { color: #fff; }
 
-  @media (min-width: 720px) {
-    .three { grid-template-columns: repeat(3, 1fr); }
-    .lanes { grid-template-columns: 1fr 1fr; }
-    .compare { grid-template-columns: 1fr 1fr; }
-    .changes { grid-template-columns: 1fr 1fr; }
-  }
-  @media (max-width: 480px) {
-    body { font-size: 1.02rem; }
-    .split { grid-template-columns: 1fr; }
-  }
-  /* Visual first screen (8 Dec 2026 redesign) */
-  .hero2 { padding: 34px 0 10px; }
-  .hero2 h1 { font: 800 clamp(2.3rem, 10vw, 4rem)/1.0 var(--display); letter-spacing: -0.02em; margin: 10px 0 0; }
-  .hero2 h1 .ok { color: var(--green); }
-  .race { margin: 18px 0 0; border: 2px solid var(--ink); background: #fffdf8; }
-  .race .ask { padding: 12px 14px; border-bottom: 2px solid var(--ink); font: 600 1.08rem/1.35 var(--display); background: var(--blue-soft); }
-  .race .ask .label { display: block; color: var(--blue); margin-bottom: 4px; }
-  .paths { display: grid; grid-template-columns: 1fr 1fr; }
-  .path { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 8px 16px; gap: 6px; }
-  .path + .path { border-left: 2px solid var(--ink); }
-  .path svg { width: 44px; height: 44px; }
-  .path.bad { color: var(--red); background: var(--red-soft); }
-  .path.good { color: var(--green); background: var(--green-soft); }
-  .path .who { font: 600 .95rem/1.2 var(--display); color: var(--ink); }
-  .path .who small { font: 400 .78rem var(--mono); color: var(--muted); }
-  .path .down { width: 2px; height: 22px; background: currentColor; position: relative; }
-  .path .down::after { content: ""; position: absolute; left: -5px; bottom: -2px; border: 6px solid transparent; border-top: 8px solid currentColor; }
-  .path .big { font: 700 clamp(2rem, 10vw, 2.8rem)/1 var(--mono); margin-top: 4px; }
-  .path .big s { text-decoration-thickness: 4px; }
-  .path .tag { font: 500 .78rem/1.35 var(--mono); }
-  .path .tag a { color: inherit; }
-  .race .cost { margin: 0; padding: 10px 14px; background: var(--red); color: #fff; font: 600 1rem/1.3 var(--display); text-align: center; }
-  .score .grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; border: 2px solid var(--ink); background: #fffdf8; }
-  .score .grid > * { padding: 10px 10px; border-top: 1px solid var(--rule); font-size: .95rem; line-height: 1.25; }
-  .score .grid > .hd { border-top: 0; font: 500 .72rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px; }
-  .score .hd.bad, .score .v.bad { color: var(--red); background: var(--red-soft); }
-  .score .hd.good, .score .v.good { color: var(--green); background: var(--green-soft); }
-  .score .v { font: 700 1rem/1.25 var(--mono); }
-  .score .v small { display: block; font: 400 .74rem/1.3 var(--mono); margin-top: 3px; }
-  .score .what { font-family: var(--display); font-weight: 600; color: var(--ink); text-decoration: none; }
-  .score .what::after { content: " ›"; color: var(--blue); }
-  .steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 0; }
-  .steps > li { border: 2px solid var(--ink); background: #fffdf8; padding: 12px 14px; display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; align-items: center; position: relative; }
-  .steps > li + li { margin-top: 26px; }
-  .steps > li + li::before { content: "↓"; position: absolute; top: -25px; left: 0; right: 0; text-align: center; font-size: 1.2rem; }
-  .steps svg { width: 40px; height: 40px; grid-row: span 2; color: var(--blue); }
-  .steps b { font: 600 1.05rem/1.2 var(--display); }
-  .steps span { font-size: .92rem; color: var(--muted); }
-  .steps li.fork { display: grid; grid-template-columns: 1fr 1fr; padding: 0; column-gap: 0; }
-  .fork > div { padding: 12px; display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; align-items: center; }
-  .fork svg { width: 34px; height: 34px; }
-  .fork .yes { background: var(--green-soft); color: var(--green); }
-  .fork .no { border-left: 2px solid var(--ink); }
-  .fork .yes span, .fork .no span { color: var(--ink); font-size: .86rem; }
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-  .tiles div { border: 2px solid var(--green); background: #fffdf8; padding: 12px 8px; text-align: center; font-size: .86rem; line-height: 1.3; }
-  .tiles svg { width: 38px; height: 38px; color: var(--green); display: block; margin: 0 auto 6px; }
-  .tiles b { display: block; font: 600 .98rem/1.15 var(--display); margin-bottom: 4px; }
-  .fair { margin: 16px 0 0; padding: 10px 14px; border-left: 4px solid var(--ink); background: var(--paper-2); }
-  .proofs .small { font-size: .95rem; color: var(--muted); }
-  details.proof { border: 1.5px solid var(--ink); background: #fffdf8; margin: 10px 0; }
-  details.proof > summary { cursor: pointer; padding: 12px 14px; list-style: none; display: grid; gap: 2px; position: relative; padding-right: 40px; }
-  details.proof > summary::-webkit-details-marker { display: none; }
-  details.proof > summary::after { content: "+"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font: 600 1.5rem var(--mono); color: var(--blue); }
-  details.proof[open] > summary::after { content: "−"; }
-  details.proof > summary b { font: 600 1.08rem/1.25 var(--display); }
-  details.proof[open] { padding: 0 14px 12px; }
-  details.proof[open] > summary { margin: 0 -14px 8px; border-bottom: 1px dashed var(--rule); }
-  @media (min-width: 720px) {
-    .path svg { width: 56px; height: 56px; }
-  }
+@media (min-width: 820px) {
+  .hero { grid-template-columns: 360px 1fr; gap: 56px; }
+  .flowwrap { grid-template-columns: 460px 1fr; gap: 44px; }
+  .vs { grid-template-columns: 1fr 1fr; }
+  .cases { grid-template-columns: 1fr 1fr; }
+  .sem { grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; }
+  .sem .arrow { transform: rotate(-90deg); }
+  .compare { grid-template-columns: 1fr 1fr; }
+}
 </style>
 </head>
 <body>
-<main>
-  <div class="sheet">
-  <header class="hero2">
-    <span class="label">Real tests · 8 Dec 2026</span>
-    <h1>Plain AI guesses.<br><span class="ok">Ours opens the book.</span></h1>
-  </header>
 
-  <figure class="race" aria-label="The same question answered two ways">
-    <div class="ask"><span class="label">Same question</span>"Fire doors onto the escape stair, six-storey office?"</div>
-    <div class="paths">
-      <div class="path bad">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34a9 9 0 0 1-1-18 12 12 0 0 1 23 2 8 8 0 0 1-1 16z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><text x="24" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">?</text></svg>
-        <span class="who">Plain AI<br><small>from memory</small></span>
-        <span class="down" aria-hidden="true"></span>
-        <span class="big"><s>FD60S</s></span>
-        <span class="tag">✗ wrong row of the table<br>no page to check</span>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5v13c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z M12 6v13"/></svg></span>Building regulations connector</div>
+    <span class="pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Works inside Claude</span>
+  </div>
+
+  <h1>Claude, with the <em>official rulebook</em> open.</h1>
+  <p class="sub">Answers from the regulations, not from memory. Every answer links the page it came from.</p>
+
+  <div class="hero">
+    <div class="phone" aria-label="Claude answering with the connector">
+      <div class="screen">
+        <div class="notch"><i></i></div>
+        <div class="chat">
+          <div class="bubble">Fire doors onto the escape stair, six-storey office fit-out?</div>
+          <p class="said">The doors need <b class="code">FD30S</b> (E&nbsp;30&nbsp;Sa). A rating of 60 minutes isn't needed for the door.</p>
+          <a class="src ring" href="https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf#page=164">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5v13c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z M12 6v13"/></svg>
+            <span>Approved Document B, Table C1<small>2026 edition · page 164</small></span><span class="go">Open ↗</span>
+          </a>
+        </div>
+        <div class="inputbar"><span>Reply…</span><span>🎙</span></div>
+        <div class="home"></div>
       </div>
-      <div class="path good">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12c6-3 12-3 18 1 6-4 12-4 18-1v26c-6-3-12-3-18 1-6-4-12-4-18-1z M24 13v26" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
-        <span class="who">With our connector<br><small>official library</small></span>
-        <span class="down" aria-hidden="true"></span>
-        <span class="big">FD30S</span>
-        <span class="tag">✓ Approved Doc B, Table C1<br><a href="https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf#page=164">link to page 164</a></span>
+    </div>
+    <div>
+      <span class="callout">The page, every time</span>
+      <div class="nums">
+        <div class="num"><b>188</b><span>official documents for England, current editions</span></div>
+        <div class="num"><b>58,059</b><span>passages, searched by meaning</span></div>
+        <div class="num"><b>2 of 2</b><span>runs priced the right stair door with the connector. From memory: 0 of 2.</span></div>
       </div>
     </div>
-    <figcaption class="cost">Every stair door, every floor, priced one grade too high.</figcaption>
-  </figure>
+  </div>
+</div>
 
-  <section class="score">
-    <h2>3 real tests. Asked twice each way.</h2>
-    <div class="grid">
-      <div class="hd"></div><div class="hd bad">Plain AI</div><div class="hd good">Our connector</div>
-      <a class="what" href="#test-1">Stair door fire rating</a><div class="v bad">FD60S ✗</div><div class="v good">FD30S ✓</div>
-      <a class="what" href="#test-2">Office door width</a><div class="v bad">1050&nbsp;mm ✗<small>copied from the house rules</small></div><div class="v good">800 / 825&nbsp;mm ✓</div>
-      <a class="what" href="#test-3">Shower cable, asked twice</a><div class="v bad">64&nbsp;A, then 57&nbsp;A ✗</div><div class="v good">"Not in the book. I won't guess." ✓</div>
+<section class="band white">
+  <div class="wrap">
+    <span class="eyebrow">Where the answer comes from</span>
+    <h2>Same Claude. Different source.</h2>
+    <p class="lead">Plain Claude answers from what it remembers from training. With the connector, it searches our library of official documents first, and answers only from what it finds.</p>
+    <div class="flowwrap">
+      <svg class="flow" viewBox="0 0 400 640" role="img" aria-label="Data flow: question to Claude; model memory path not used for rules; connector path searches the official library on our server and returns passages with page links to Claude, which answers with the link.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F2A44"/></marker>
+          <marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#E8A33D"/></marker>
+          <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1F2A44" flood-opacity=".14"/></filter>
+        </defs>
+        <!-- question -->
+        <rect x="110" y="8" width="180" height="46" rx="23" fill="#F3F1EC" stroke="#DDD8CE"/>
+        <text x="200" y="37" text-anchor="middle" class="t">Your question</text>
+        <path d="M200 54V88" stroke="#1F2A44" stroke-width="2" marker-end="url(#ah)"/>
+        <!-- claude -->
+        <rect x="120" y="92" width="160" height="56" rx="14" fill="#1F2A44" filter="url(#sh)"/>
+        <text x="200" y="118" text-anchor="middle" class="t w">Claude</text>
+        <text x="200" y="137" text-anchor="middle" class="s" fill="#C9CFDA" style="fill:#C9CFDA">reads, then writes</text>
+        <!-- left branch: model memory -->
+        <path d="M150 148C150 175 95 175 95 200" fill="none" stroke="#B9B2A5" stroke-width="2" stroke-dasharray="4 5"/>
+        <rect x="10" y="202" width="170" height="122" rx="14" fill="#F3F1EC" stroke="#DDD8CE"/>
+        <text x="95" y="228" text-anchor="middle" class="t">Model memory</text>
+        <text x="95" y="248" text-anchor="middle" class="s">from training: forums,</text>
+        <text x="95" y="264" text-anchor="middle" class="s">old editions, other</text>
+        <text x="95" y="280" text-anchor="middle" class="s">countries, all mixed</text>
+        <rect x="36" y="292" width="118" height="22" rx="11" fill="#FBE9E6"/>
+        <text x="95" y="307" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#C0392B">✗ not used for rules</text>
+        <!-- right branch: our server -->
+        <path d="M250 148C250 175 305 175 305 196" fill="none" stroke="#E8A33D" stroke-width="3" class="live" marker-end="url(#aa)"/>
+        <text x="322" y="172" class="s" style="font-weight:700;fill:#B7791F">question</text>
+        <rect x="200" y="200" width="190" height="300" rx="16" fill="#fff" stroke="#1F2A44" stroke-width="2"/>
+        <rect x="200" y="200" width="190" height="34" rx="16" fill="#1F2A44"/>
+        <rect x="200" y="218" width="190" height="16" fill="#1F2A44"/>
+        <text x="295" y="222" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#fff">Our server · the connector</text>
+        <!-- semantic search -->
+        <rect x="214" y="248" width="162" height="64" rx="12" fill="#FBF0DC"/>
+        <circle cx="236" cy="272" r="9" fill="none" stroke="#1F2A44" stroke-width="2.4"/><path d="M243 279l7 7" stroke="#1F2A44" stroke-width="2.6" stroke-linecap="round"/>
+        <text x="258" y="275" class="t" style="font-size:14px">Semantic search</text>
+        <text x="258" y="294" class="s">by meaning, not</text>
+        <text x="258" y="308" class="s">exact words</text>
+        <path d="M295 312V336" stroke="#1F2A44" stroke-width="2" marker-end="url(#ah)"/>
+        <!-- library -->
+        <g>
+          <rect x="214" y="340" width="162" height="86" rx="12" fill="#F3F1EC"/>
+          <rect x="226" y="354" width="8" height="34" rx="2" fill="#1F2A44"/><rect x="237" y="350" width="8" height="38" rx="2" fill="#3B6FB6"/><rect x="248" y="356" width="8" height="32" rx="2" fill="#E8A33D"/><rect x="259" y="352" width="8" height="36" rx="2" fill="#1F2A44"/>
+          <text x="276" y="366" class="t" style="font-size:14px">Official library</text>
+          <text x="276" y="384" class="s">England</text>
+          <text x="226" y="406" class="s">188 documents,</text>
+          <text x="226" y="420" class="s">passages, 58,059 passages</text>
+        </g>
+        <path d="M295 426V448" stroke="#1F2A44" stroke-width="2" marker-end="url(#ah)"/>
+        <rect x="214" y="452" width="162" height="36" rx="10" fill="#E4F3EA"/>
+        <text x="295" y="475" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1E7A4C">passages + page links</text>
+        <!-- passages go to the answer: Claude writes only from them -->
+        <path d="M295 488V540" stroke="#E8A33D" stroke-width="3" class="live" marker-end="url(#aa)"/>
+        <text x="282" y="520" text-anchor="end" class="s" style="font-weight:700;fill:#B7791F">Claude writes only from these</text>
+        <rect x="40" y="544" width="320" height="86" rx="16" fill="#1F2A44" filter="url(#sh)"/>
+        <text x="200" y="574" text-anchor="middle" class="t w">Your answer</text>
+        <text x="200" y="595" text-anchor="middle" style="font-size:12.5px;fill:#C9CFDA">quote · edition date · link to the page</text>
+        <text x="200" y="615" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#E8A33D">or “not in our library” — no guessing</text>
+      </svg>
+      <div class="legend">
+        <div class="leg bad"><h3><i>✗</i>Without the connector</h3><p>Claude writes the answer that sounds most likely, from memory. The right rule and a nearby rule can come out as one sentence. There's no page to check, and asked again it may change.</p></div>
+        <div class="leg good"><h3><i>✓</i>With the connector</h3><p>Your question goes to our server first. It finds the official passages that match the meaning, and sends them back with their page links. Claude answers only from those. If nothing matches, it says so.</p></div>
+        <div class="leg"><h3><i style="background:#F3F1EC">↺</i>Nothing to set up</h3><p>It's one connector added to Claude. Ask in your own words, by text or voice.</p></div>
+      </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="how">
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h32v22H22l-9 8v-8H8z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><b>You ask</b><span>in your own words, by voice or text</span></li>
-      <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M29 29l11 11" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><b>It searches the official book</b><span>188 documents for England, current editions</span></li>
-      <li class="fork">
-        <div class="yes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 28l8-8M17 22l-4 4a6 6 0 0 0 9 9l4-4M31 26l4-4a6 6 0 0 0-9-9l-4 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><b>Found</b><span>answer + the page link</span></div>
-        <div class="no"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 34L34 14" stroke="currentColor" stroke-width="3"/></svg><b>Not found</b><span>"not in our library", and who to ask</span></div>
-      </li>
-    </ol>
-  </section>
-
-  <section class="why">
-    <h2>Why it's worth using</h2>
-    <div class="tiles">
-      <div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 28l8-8M17 22l-4 4a6 6 0 0 0 9 9l4-4M31 26l4-4a6 6 0 0 0-9-9l-4 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><b>Check it in 10 seconds</b>Every answer links the page it came from.</div>
-      <div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 20a15 15 0 0 0-27-5M10 28a15 15 0 0 0 27 5M11 7v8h8M37 41v-8h-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Same answer twice</b>Ask again, get the same facts.</div>
-      <div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 26V12a3 3 0 0 1 6 0v10V9a3 3 0 0 1 6 0v13V12a3 3 0 0 1 6 0v18a12 12 0 0 1-23 4l-4-8a3 3 0 0 1 5-3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><b>No guessing</b>Says when it doesn't know.</div>
+<section class="band">
+  <div class="wrap">
+    <span class="eyebrow">Case 1 · pricing a fit-out</span>
+    <h2>Six-storey office. Doors onto the escape stair.</h2>
+    <p class="lead">Same question, asked twice each way. Real runs, 8 December 2026.</p>
+    <div class="vs">
+      <div class="ans bad">
+        <span class="who"><i></i>Plain Claude · from memory · both runs</span>
+        <div class="big code">FD60S</div>
+        <q>Over 18m … 45 min needed, so price FD60S</q>
+        <div class="tagline">✗ Used the rule for other buildings. No page.</div>
+      </div>
+      <div class="ans good">
+        <span class="who"><i></i>Claude + connector · both runs</span>
+        <div class="big code">FD30S</div>
+        <q>A rating of 60 minutes isn't needed for the door.</q>
+        <div class="tagline">✓ Approved Document B, Table C1, item 2(b) · <a href="https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf#page=164">page 164 ↗</a></div>
+      </div>
     </div>
-    <p class="fair"><b>Fair to say:</b> plain AI is often right. It slips on the detail: the row, the number, the volume. That's where the money goes.</p>
-  </section>
+    <div class="cost">Every stair door, on every floor, priced one grade too high.<small>From memory, Claude knew a real rule and applied it to the wrong building, both times. A tired estimator at 11 pm might not catch it.</small></div>
+  </div>
+</section>
 
-  <section class="proofs">
-    <span class="label">The proof</span>
-    <h2>Full answers, word for word</h2>
-    <p class="small">Tap a test to open it. Every quote is copied from a real run, and the official text is linked.</p>
+<section class="band white">
+  <div class="wrap">
+    <span class="eyebrow">Two more real cases</span>
+    <h2>The slip is always in the detail.</h2>
+    <div class="cases">
+      <div class="case">
+        <h3>Case 2 · Office door widths</h3>
+        <p class="k">Ordering door sets for a new office floor.</p>
+        <div class="rows">
+          <div class="bad"><small>From memory</small><b class="code">1050 mm</b><em>a row copied from the houses volume</em></div>
+          <div class="good"><small>With the connector</small><b class="code">800 / 825 mm</b><em>Approved Document M Vol 2, Table 2</em></div>
+        </div>
+        <a class="more" href="#test-2">See the full answers ›</a>
+      </div>
+      <div class="case">
+        <h3>Case 3 · Shower cable, asked twice</h3>
+        <p class="k">Cable sizing is in BS 7671, a paid standard we don't hold.</p>
+        <div class="rows">
+          <div class="bad"><small>From memory</small><b class="code">64 A, then 57 A</b><em>the figure changed between askings</em></div>
+          <div class="good"><small>With the connector</small><b>“I won't give you figures from memory.”</b><em>then what the library does hold</em></div>
+        </div>
+        <a class="more" href="#test-3">See the full answers ›</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band navy">
+  <div class="wrap">
+    <span class="eyebrow">Semantic search, in plain words</span>
+    <h2>You say it your way. It finds the official words.</h2>
+    <div class="sem">
+      <div><small>You ask</small><b>“the door between the garage and the house”</b></div>
+      <div class="arrow">↓</div>
+      <div><small>It matches the meaning</small><b>not the exact words</b></div>
+      <div class="arrow">↓</div>
+      <div><small>It finds</small><b>Approved Document B: “Separation between garage and dwellinghouse”</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <span class="eyebrow">Why use it</span>
+    <h2>Checkable in seconds. The same every time.</h2>
+    <div class="why">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14l4-4M8.5 11l-2 2a3 3 0 0 0 4.5 4.5l2-2M15.5 13l2-2A3 3 0 0 0 13 6.5l-2 2"/></svg><b>The page link</b>Check it in 10 seconds.</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 10A7.5 7.5 0 0 0 5.5 7.5M5 14a7.5 7.5 0 0 0 13.5 2.5M5.5 3.5v4h4M18.5 20.5v-4h-4"/></svg><b>Same answer</b>Ask twice, same facts.</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg><b>No guessing</b>Says when it doesn't know.</div>
+    </div>
+    <p class="fair"><b>Fair to say:</b> plain Claude is often right. In our tests it got asbestos surveys, loft escape and payment deadlines right. It slips on the detail: the row, the number, the volume. That's where the money goes.</p>
+  </div>
+</section>
+
+<section class="band white proofs">
+  <div class="wrap">
+    <span class="eyebrow">The proof</span>
+    <h2>Full answers, word for word.</h2>
+    <p class="lead">Every quote is copied from a real run. The official text is linked. Tap to open.</p>
   <details class="proof" id="test-1">
     <summary><span class="label">Test 1 · estimating</span><b>Pricing the doors onto the escape stair</b></summary>
     <p class="q">"We are pricing an office fit-out on floors 2 to 5 of a six-storey office building in London. What fire resistance do the new partitions and doors next to the escape stair need, so we price the right products?"</p>
@@ -370,17 +485,26 @@
     </ul>
   </details>
 
-  </section>
-
-  <footer>
-    Building regulations connector, an MCP server for Claude. <a href="https://github.com/florinmarcus/building_regulations">Project on GitHub</a>.
-  </footer>
   </div>
-</main>
+</section>
+
+<div class="endband">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <a class="cta" href="https://github.com/florinmarcus/building_regulations/tree/main/publications/connector-demo">See every test run <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p>Transcripts and the script to run them again are public.</p>
+      </div>
+      <div class="brand"><span class="mk" style="background:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#1F2A44" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5v13c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z M12 6v13"/></svg></span>Building regulations connector · England</div>
+    </div>
+  </div>
+</div>
+
 <script>
-  // A link to a folded test opens it.
-  function openHash() { var el = location.hash && document.querySelector(location.hash); if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); } }
+{
+  const openHash = () => { const el = location.hash && document.querySelector(location.hash); if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); } };
   addEventListener('hashchange', openHash); openHash();
+}
 </script>
 </body>
 </html>
