@@ -230,7 +230,31 @@
   </section>
 
   <section class="test" id="test-2">
-    <span class="label">Test 2 · ask twice</span>
+    <span class="label">Test 2 · door schedule</span>
+    <h2>A table row that doesn't exist</h2>
+    <p class="q">"We're fitting out a new office floor in England. What minimum effective clear width do the internal doors on main routes need, so we order the right door sets?"</p>
+    <div class="compare">
+      <div class="card mem">
+        <span class="label">Claude from memory · run 1</span>
+        <blockquote>"From Approved Document M, Volume 2 … <mark>Table 2.1</mark>" · At right angles from a corridor 900 mm wide: <mark>1050 mm</mark><cite>run 1, table row</cite></blockquote>
+        <p style="margin:10px 0 0">Run 2 left that row out. So one asking gives you a 1050 mm door for narrow corridors, the next doesn't.</p>
+      </div>
+      <div class="card con">
+        <span class="label">Claude with the connector · two runs</span>
+        <blockquote>"<mark class="g">Order door sets with at least 825 mm effective clear width.</mark> That covers every approach in Table 2 for new buildings."<cite>run 1, source: Approved Document M Vol 2, Table 2, with page link</cite></blockquote>
+        <blockquote>"800 mm … where the approach is at right angles to a route only 1200 mm wide, the minimum rises to 825 mm."<cite>run 2, same source</cite></blockquote>
+      </div>
+    </div>
+    <div class="verdict">
+      <b>What the official text says.</b> Approved Document M Volume 2, Table 2, "Minimum effective clear widths of doors", new buildings: straight-on 800 mm; at right angles to an access route at least 1500 mm wide, 800 mm; at right angles to an access route at least 1200 mm wide, 825 mm; external doors used by the general public, 1000 mm. No 900 mm row, no 1050 mm door. <a href="https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf#page=27">Read Table 2 (page 27)</a>.<br><br>
+      <b>Where the row came from.</b> "Table 2.1" is in the <em>other</em> volume, for houses and flats. There, 900 and 1050 mm are <em>corridor</em> widths: a 775 mm door needs a 1050 mm corridor. <a href="https://assets.publishing.service.gov.uk/media/5a7f8a82ed915d74e622b17b/BR_PDF_AD_M1_2015_with_2016_amendments_V3.pdf#page=25">Read Volume 1, Table 2.1 (page 25)</a>.
+    </div>
+    <p style="margin-top:14px">So Claude mixed the house rules into an office answer, and turned a corridor width into a door width. The row looked exactly like the real ones. On a floor with forty doors, it decides which doorsets you order and which openings you form. You only find out when someone checks the table.</p>
+    <p>The connector also said the library's copy of the table was hard to read, and told the estimator to check the PDF before ordering. It linked the page so that takes ten seconds.</p>
+  </section>
+
+  <section class="test" id="test-3">
+    <span class="label">Test 3 · ask twice</span>
     <h2>Same question, different numbers</h2>
     <p class="q">"I'm fitting a new 9.5kW electric shower in a house in England. The cable run from the consumer unit is about 20 metres. What cable size and breaker do I need?"</p>
     <p>Cable sizes come from BS 7671, the Wiring Regulations. That is a paid British Standard, so our library holds only a link to it. From memory, Claude answered anyway. We asked twice:</p>
@@ -247,8 +271,8 @@
     </div>
   </section>
 
-  <section class="test" id="test-3">
-    <span class="label">Test 3 · replying to an email about money</span>
+  <section class="test" id="test-4">
+    <span class="label">Test 4 · replying to an email about money</span>
     <h2>A firm reply you can back up line by line</h2>
     <p class="q">"The main contractor emailed us: 'We will pay your application for £48,000 when the client pays us, and we are holding back 10% for snagging.' Our subcontract does not mention pay-when-paid. Draft a short, firm reply and tell me what rules back it up."</p>
     <p>To be fair: from memory, Claude got the law right in both runs. Pay-when-paid is ineffective under section 113 of the Construction Act, and a deduction needs a valid pay-less notice. Payment law is widely written about.</p>
