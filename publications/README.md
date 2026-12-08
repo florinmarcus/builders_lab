@@ -5,6 +5,7 @@ Public pages for clients and marketing, and the evidence behind them (ADR 0029).
 | Page | Live at | Evidence |
 |---|---|---|
 | [Sounds right. Priced wrong.](site/connector/index.html): why plain AI feels shallow to an expert, and what the regulations connector changes | `https://<server>/site/connector/` | [connector-demo/](connector-demo/) |
+| Preview of a new, picture-first version of that page, under review (8 Dec 2026). Replaces it once approved | `https://<server>/site/connector-preview/` | the same |
 
 ## How it is served
 
