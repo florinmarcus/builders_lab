@@ -1,7 +1,7 @@
 # Status
 
 Where the project is now. The one place for live figures and status (ADR 0020); AGENTS.md and ADRs link here.
-Update this file in the same change as the work. Updated 7 Dec 2026.
+Update this file in the same change as the work. Updated 11 Dec 2026.
 
 ## Branch
 
@@ -40,6 +40,11 @@ expert and what the regulations connector changes (estimating stair doors, a doo
 houses volume, ask-twice numbers, a pay-when-paid email). Library gaps found on the way: S179, S180. Runs and the script to repeat them: `publications/connector-demo/`.
 
 ## Live
+
+- **CloudFront in front (11 Dec 2026, ADR 0030).** The same server also answers at the stack output `CdnDomain`
+  (`*.cloudfront.net`), same paths and keys, because Florin's laptop DNS sends `*.sslip.io` elsewhere. Change set
+  `cdn-2026-12-11` added only the distribution. From the laptop: `/healthz` ok, `/mcp/regulations` without a key 401.
+  The sslip.io address still works. Risk: per-IP limits see CloudFront addresses (S182).
 
 - **Regulations server has real users (7 Dec 2026).** Romanian-speaking builders in the UK use it through Claude to
   check the UK rules; answers in Romanian, official terms and quotes in English (ADR 0012). The firm server is still on mock data.

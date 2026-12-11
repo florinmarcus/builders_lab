@@ -585,7 +585,43 @@ Resources:
                 Action: [ssm:GetCommandInvocation, ssm:ListCommandInvocations]
                 Resource: "*"
 
+  # CloudFront in front of the server (11 Dec 2026, ADR 0030): a *.cloudfront.net name with an AWS certificate,
+  # for networks whose DNS sends *.sslip.io elsewhere. No caching; every method, header (except Host), query
+  # string and the key path pass through. CloudFront reaches the server by its own name over HTTPS, since the
+  # server's Let's Encrypt certificate is for that name. The direct address keeps working.
+  Cdn:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: !Sub "builders-lab-${Environment} MCP server"
+        Enabled: true
+        HttpVersion: http2
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: server
+            DomainName: !If
+              - NoDomain
+              - !Join ["", [!Join ["-", !Split [".", !Ref Ip]], ".sslip.io"]]
+              - !Ref DomainName
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+              OriginReadTimeout: 60
+              OriginKeepaliveTimeout: 60
+        DefaultCacheBehavior:
+          TargetOriginId: server
+          ViewerProtocolPolicy: https-only
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+          CachedMethods: [GET, HEAD]
+          Compress: false
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad          # Managed-CachingDisabled
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac  # Managed-AllViewerExceptHostHeader
+
 Outputs:
+  CdnDomain:
+    Description: CloudFront name for the same server (ADR 0030). Same paths as Domain.
+    Value: !GetAtt Cdn.DomainName
   InstanceId:
     Value: !Ref Server
   PublicIp:

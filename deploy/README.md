@@ -71,6 +71,8 @@ aws iam attach-user-policy --user-name <deploy user> \
    and `https://<Domain>/mcp/<key>/regulations` (regulations library). No header needed. Share a link like a
    password. Claude Code and scripts can use `/mcp` with `Authorization: Bearer <key>` instead. The old
    `/mcp/<path secret>` with a header key still works until parking lot S175.
+   The same paths also work on the stack output `CdnDomain` (`<id>.cloudfront.net`, ADR 0030), for networks whose
+   DNS cannot reach `*.sslip.io`.
 8. **Turn on release deploys:** in GitHub, Settings, Secrets and variables, Actions, Variables:
    `AWS_DEPLOY_ROLE_ARN` (output DeployRoleArn), `AWS_INSTANCE_ID` (output InstanceId), `DEPLOY_ENABLED` = `true`.
 

@@ -128,6 +128,7 @@ Every step that crosses a boundary speaks JSON, so the server can check it with 
 ```mermaid
 flowchart TB
     internet(["Internet"]) -->|"80, 443 only"| caddy
+    internet -->|"*.cloudfront.net (ADR 0030)"| cf["CloudFront<br/>no cache"] -->|"HTTPS to sslip.io name"| caddy
     subgraph aws["AWS eu-west-2, own VPC"]
         subgraph ec2["EC2 t4g.medium, encrypted disk, no SSH, metadata hop limit 2 (1 after S168)"]
             caddy["Caddy, HTTPS"] --> app["MCP server<br/>non-root, read-only"]
