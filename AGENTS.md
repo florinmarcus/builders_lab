@@ -34,6 +34,7 @@ wants it live. Pull before you push.
 | Regulations corpus: harvest, parse, checks, load | [ingest design](architecture/design/ingest/design.md), `corpus/README.md`, `.claude/skills/corpus-document/` |
 | Regulations search | `system/rag/README.md` (contract), [search flow](architecture/design/runtime/flows/search-regulations.md) |
 | Evals, judges, retrieval tuning | [eval design](architecture/design/eval/design.md), `evals/PLAN.md`, `evals/knowledge/README.md` |
+| Claude API code (SDK, Bedrock client, model IDs, prices, thinking, effort) | the `claude-api` skill, not memory; `/claude-api migrate` for a newer model, `/claude-api cost-optimize` for cost |
 | Research or requirements | `research/summary.md`, `requirements/prototype.md` |
 | Business plan, prices, pilot | `requirements/business-plan.md`, `decisions/0014-pilot-business-model.md` |
 | Language, Romanian terms, spoken answers | `decisions/0012-language-and-voice.md`, `research/domain/glossary.md` (then `python -m builders_api.terminology --build`) |
